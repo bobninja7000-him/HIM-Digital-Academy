@@ -1,5 +1,3 @@
-
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SOFTWARE APPLICATION IN HEALTHCARE — HIM Assessment Portal</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -331,12 +330,67 @@
           </div>
         </div>
 
+        <!-- EmailJS Configuration (Send Results Directly) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">EmailJS — Send Results Directly from Website</h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Connect your Gmail (<strong>bobninja7000@gmail.com</strong>) so you can click one button and the student receives a “Score released” email with optional corrections.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 leading-relaxed space-y-1.5">
+            <div class="font-bold">One-time setup (5 minutes):</div>
+            <ol class="list-decimal list-inside space-y-1">
+              <li>Go to <a href="https://www.emailjs.com" target="_blank" rel="noopener noreferrer" class="underline font-semibold">emailjs.com</a> → Create free account</li>
+              <li>Email Services → Add New Service → choose <strong>Gmail</strong> → connect <strong>bobninja7000@gmail.com</strong></li>
+              <li>Email Templates → Create New Template. Set:
+                <ul class="list-disc list-inside ml-4 mt-1">
+                  <li><strong>To Email:</strong> {{to_email}}</li>
+                  <li><strong>From Name:</strong> {{from_name}}</li>
+                  <li><strong>Reply To:</strong> {{reply_to}}</li>
+                  <li><strong>Subject:</strong> {{subject}}</li>
+                  <li><strong>Content:</strong> {{{message_html}}}</li>
+                </ul>
+              </li>
+              <li>Copy your <strong>Public Key</strong>, <strong>Service ID</strong> and <strong>Template ID</strong> into the boxes below and click Save.</li>
+            </ol>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Public Key</label>
+              <input id="cfg-emailjs-public" type="text" placeholder="e.g. xxxxxxxx..."
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Service ID</label>
+              <input id="cfg-emailjs-service" type="text" placeholder="e.g. service_xxxxxxx"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Template ID</label>
+              <input id="cfg-emailjs-template" type="text" placeholder="e.g. template_xxxxxxx"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="save-emailjs-btn" type="button"
+              class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">
+              Save EmailJS Settings
+            </button>
+            <span id="emailjs-status" class="text-xs text-slate-500"></span>
+          </div>
+        </div>
+
         <!-- Student Submissions & Single-Click Result Dispatch -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
             <div>
               <h3 class="font-bold text-slate-900 text-base">Student Submissions & Results Dispatch</h3>
-              <p class="text-xs text-slate-500">Click <strong>Send Results</strong> to prepare/dispatch a student's score and missed-question corrections to their Gmail.</p>
+              <p class="text-xs text-slate-500">Click <strong>Send Results</strong> to prepare a “Score released” email. You control whether the student sees the full question-by-question corrections.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg cursor-pointer">
@@ -370,23 +424,28 @@
             </table>
           </div>
 
-          <!-- Formatted Result Message Box for Single-Click Dispatch / Copy / Mailto -->
+          <!-- Formatted Result Message Box for Single-Click Dispatch / Copy / Mailto / EmailJS -->
           <div id="result-dispatch-box" class="hidden bg-slate-900 text-slate-100 rounded-xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="text-xs font-bold text-teal-300 uppercase tracking-wider">
-                Prepared Result Message — <span id="dispatch-target-email"></span>
+                Prepared Result — <span id="dispatch-target-email"></span>
               </div>
               <div class="flex flex-wrap gap-2">
+                <button id="send-via-emailjs-btn" type="button"
+                  class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold cursor-pointer hidden">
+                  🚀 Send Now via EmailJS
+                </button>
                 <button id="copy-result-msg-btn" type="button"
                   class="px-3 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold cursor-pointer">
                   Copy Message
                 </button>
-                <a id="mailto-result-link" href="#" target="_blank"
-                  class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">
+                <a id="mailto-result-link" href="#" target="_blank" rel="noopener noreferrer"
+                  class="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">
                   Open in Gmail / Mail
                 </a>
               </div>
             </div>
+            <div id="emailjs-send-feedback" class="hidden text-xs rounded-lg p-2.5"></div>
             <pre id="result-message-preview" class="whitespace-pre-wrap text-xs font-mono bg-slate-950 p-3 rounded-lg border border-slate-800 max-h-72 overflow-y-auto"></pre>
           </div>
         </div>
@@ -636,6 +695,15 @@
       return JSON.parse(JSON.stringify(obj));
     }
 
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     // =========================================================================
     // STATE & PERSISTENCE
     // =========================================================================
@@ -650,7 +718,12 @@
       durationSeconds: 3600,
       registerText: "HIM/0001/26, BOB NINJA 🥷\nHIM/0002/26, Ama Mensah\nHIM/0003/26, Kwame Boateng",
       questions: build120Questions(),
-      submissions: []
+      submissions: [],
+      emailjs: {
+        publicKey: "",
+        serviceId: "",
+        templateId: ""
+      }
     };
 
     function loadAppState() {
@@ -664,7 +737,12 @@
           questions: Array.isArray(parsed.questions) && parsed.questions.length > 0
             ? parsed.questions
             : build120Questions(),
-          submissions: Array.isArray(parsed.submissions) ? parsed.submissions : []
+          submissions: Array.isArray(parsed.submissions) ? parsed.submissions : [],
+          emailjs: {
+            publicKey: (parsed.emailjs && parsed.emailjs.publicKey) || "",
+            serviceId: (parsed.emailjs && parsed.emailjs.serviceId) || "",
+            templateId: (parsed.emailjs && parsed.emailjs.templateId) || ""
+          }
         };
       } catch (e) {
         return cloneConfig(defaultConfig);
@@ -686,6 +764,7 @@
     let adminUnlocked = false;
     let badgeTapCount = 0;
     let badgeTapTimer = null;
+    let currentDispatchRecord = null; // holds the submission currently being prepared
 
     // =========================================================================
     // DOM REFERENCES
@@ -808,7 +887,7 @@
         errBox.classList.remove("hidden");
         return;
       }
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      if (!email || !/[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         errBox.textContent = "Please enter a valid email address.";
         errBox.classList.remove("hidden");
         return;
@@ -843,7 +922,13 @@
 
         const meta = document.createElement("div");
         meta.className = "flex items-center justify-between gap-2 text-xs font-semibold text-teal-700";
-        meta.innerHTML = `<span>Question ${idx + 1} of ${appState.questions.length}</span><span class="bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">${item.topic}</span>`;
+        const qNumSpan = document.createElement("span");
+        qNumSpan.textContent = `Question ${idx + 1} of ${appState.questions.length}`;
+        const topicSpan = document.createElement("span");
+        topicSpan.className = "bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full";
+        topicSpan.textContent = item.topic || "Assessment";
+        meta.appendChild(qNumSpan);
+        meta.appendChild(topicSpan);
 
         const qText = document.createElement("p");
         qText.className = "text-sm sm:text-base font-semibold text-slate-900 leading-snug";
@@ -875,7 +960,16 @@
           const label = document.createElement("label");
           label.htmlFor = inputId;
           label.className = "option-card option-label flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-700 cursor-pointer";
-          label.innerHTML = `<span class="font-bold text-slate-500">${letters[optIdx]}.</span><span>${optText}</span>`;
+
+          const letterSpan = document.createElement("span");
+          letterSpan.className = "font-bold text-slate-500";
+          letterSpan.textContent = `${letters[optIdx]}.`;
+
+          const optSpan = document.createElement("span");
+          optSpan.textContent = optText;
+
+          label.appendChild(letterSpan);
+          label.appendChild(optSpan);
 
           wrapper.appendChild(radio);
           wrapper.appendChild(label);
@@ -1072,6 +1166,12 @@
       $("register-textarea").value = appState.registerText || "";
       $("qbank-count").textContent = appState.questions.length;
 
+      // EmailJS fields
+      $("cfg-emailjs-public").value = appState.emailjs.publicKey || "";
+      $("cfg-emailjs-service").value = appState.emailjs.serviceId || "";
+      $("cfg-emailjs-template").value = appState.emailjs.templateId || "";
+      updateEmailJSStatus();
+
       const toggleBtn = $("toggle-portal-btn");
       if (appState.portalActive) {
         toggleBtn.textContent = "Portal: ON";
@@ -1082,6 +1182,16 @@
       }
 
       renderSubmissionsTable();
+    }
+
+    function updateEmailJSStatus() {
+      const ok = appState.emailjs.publicKey && appState.emailjs.serviceId && appState.emailjs.templateId;
+      $("emailjs-status").textContent = ok
+        ? "✓ EmailJS configured — ready to send from bobninja7000@gmail.com"
+        : "Not configured yet — follow the steps above";
+      $("emailjs-status").className = ok
+        ? "text-xs text-emerald-700 font-medium"
+        : "text-xs text-slate-500";
     }
 
     $("toggle-portal-btn").addEventListener("click", () => {
@@ -1100,6 +1210,17 @@
       syncHeaderAndLabels();
       populateAdminFields();
       alert("Program, course, instructor, and PIN updated.");
+    });
+
+    $("save-emailjs-btn").addEventListener("click", () => {
+      appState.emailjs = {
+        publicKey: $("cfg-emailjs-public").value.trim(),
+        serviceId: $("cfg-emailjs-service").value.trim(),
+        templateId: $("cfg-emailjs-template").value.trim()
+      };
+      saveAppState();
+      updateEmailJSStatus();
+      alert("EmailJS settings saved. You can now send results directly from the website.");
     });
 
     function setDurationFromMinutes(totalMins) {
@@ -1160,44 +1281,99 @@
     // =========================================================================
     function buildResultMessage(rec, includeCorrections) {
       const pct = rec.total > 0 ? ((rec.score / rec.total) * 100).toFixed(1) : "0.0";
-      let msg =
-`Subject: Assessment Results — ${appState.course}
+
+      let plain =
+`Subject: Score released: ${appState.course}
 
 Dear ${rec.name},
 
-Thank you for participating in the ${appState.program} assessment for ${appState.course}. Here are your official results:
+Your score has been released for ${appState.course}.
 
-• Student Name: ${rec.name}
-• Index Number: ${rec.indexNo}
-• Course: ${appState.course}
-• Score: ${rec.score} / ${rec.total} (${pct}%)
-• Submission Ref: ${rec.id}
+${appState.course}
+${rec.score} / ${rec.total}  (${pct}%)
+
+Student Name : ${rec.name}
+Index Number : ${rec.indexNo}
+Submission Ref: ${rec.id}
+Submitted    : ${rec.submittedAt}
 `;
 
       if (includeCorrections) {
         if (!rec.missedItems || rec.missedItems.length === 0) {
-          msg += `
+          plain += `
 Questions Review: Excellent work — all questions were answered correctly!
 `;
         } else {
-          msg += `
+          plain += `
 Questions Answered Incorrectly / Missed (${rec.missedItems.length}) — For Future Study:
 `;
           rec.missedItems.forEach((m) => {
-            msg += `
+            plain += `
 Q${m.number}: ${m.question}
-  Your Answer: ${m.chosenText}
+  Your Answer   : ${m.chosenText}
   Correct Answer: ${m.correctText}
 `;
           });
         }
+      } else {
+        plain += `
+(Detailed question-by-question review was not included by the instructor.)
+`;
       }
 
-      msg += `
+      plain += `
 Best regards,
 ${appState.instructor}
-Course Instructor — ${appState.course}`;
-      return msg;
+Course Instructor — ${appState.course}
+bobninja7000@gmail.com`;
+
+      let html = `
+<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 560px; margin: 0 auto; color: #0f172a;">
+  <p style="font-size: 15px; line-height: 1.5;">Dear ${escapeHtml(rec.name)},</p>
+  <p style="font-size: 15px; line-height: 1.5;">Your score has been released for <strong>${escapeHtml(appState.course)}</strong>.</p>
+
+  <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 20px 24px; margin: 20px 0;">
+    <div style="font-size: 14px; color: #166534; margin-bottom: 6px;">${escapeHtml(appState.course)}</div>
+    <div style="font-size: 32px; font-weight: 700; color: #15803d; letter-spacing: -0.5px;">${rec.score} / ${rec.total}</div>
+    <div style="font-size: 13px; color: #166534; margin-top: 4px;">${pct}%</div>
+  </div>
+
+  <table style="width: 100%; font-size: 13px; color: #334155; margin-bottom: 16px;">
+    <tr><td style="padding: 3px 0; width: 120px;">Student Name</td><td style="padding: 3px 0;"><strong>${escapeHtml(rec.name)}</strong></td></tr>
+    <tr><td style="padding: 3px 0;">Index Number</td><td style="padding: 3px 0;">${escapeHtml(rec.indexNo)}</td></tr>
+    <tr><td style="padding: 3px 0;">Submission Ref</td><td style="padding: 3px 0; font-family: monospace;">${escapeHtml(rec.id)}</td></tr>
+    <tr><td style="padding: 3px 0;">Submitted</td><td style="padding: 3px 0;">${escapeHtml(rec.submittedAt)}</td></tr>
+  </table>
+`;
+
+      if (includeCorrections) {
+        if (!rec.missedItems || rec.missedItems.length === 0) {
+          html += `<p style="font-size: 14px; color: #15803d;"><strong>Questions Review:</strong> Excellent work — all questions were answered correctly!</p>`;
+        } else {
+          html += `<p style="font-size: 14px; font-weight: 600; margin-top: 20px;">Questions Answered Incorrectly / Missed (${rec.missedItems.length}) — For Future Study:</p>`;
+          rec.missedItems.forEach((m) => {
+            html += `
+<div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin: 10px 0; font-size: 13px;">
+  <div style="font-weight: 600; margin-bottom: 6px;">Q${m.number}: ${escapeHtml(m.question)}</div>
+  <div style="color: #b91c1c;">Your Answer: ${escapeHtml(m.chosenText)}</div>
+  <div style="color: #15803d; margin-top: 2px;">Correct Answer: ${escapeHtml(m.correctText)}</div>
+</div>`;
+          });
+        }
+      } else {
+        html += `<p style="font-size: 13px; color: #64748b; font-style: italic;">(Detailed question-by-question review was not included by the instructor.)</p>`;
+      }
+
+      html += `
+  <p style="font-size: 14px; margin-top: 24px;">
+    Best regards,<br>
+    <strong>${escapeHtml(appState.instructor)}</strong><br>
+    Course Instructor — ${escapeHtml(appState.course)}<br>
+    <a href="mailto:bobninja7000@gmail.com" style="color: #0d9488;">bobninja7000@gmail.com</a>
+  </p>
+</div>`;
+
+      return { plain, html, subject: `Score released: ${appState.course}` };
     }
 
     function renderSubmissionsTable() {
@@ -1217,9 +1393,9 @@ Course Instructor — ${appState.course}`;
           : `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Pending</span>`;
 
         tr.innerHTML = `
-          <td class="py-2.5 px-3 font-semibold text-slate-900">${rec.name}</td>
-          <td class="py-2.5 px-3 font-mono text-xs text-slate-600">${rec.indexNo}</td>
-          <td class="py-2.5 px-3 text-slate-700">${rec.email}</td>
+          <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(rec.name)}</td>
+          <td class="py-2.5 px-3 font-mono text-xs text-slate-600">${escapeHtml(rec.indexNo)}</td>
+          <td class="py-2.5 px-3 text-slate-700">${escapeHtml(rec.email)}</td>
           <td class="py-2.5 px-3 font-semibold text-slate-900">${rec.score}/${rec.total} (${pct}%)</td>
           <td class="py-2.5 px-3">${statusBadge}</td>
           <td class="py-2.5 px-3 text-right">
@@ -1238,22 +1414,74 @@ Course Instructor — ${appState.course}`;
           const rec = appState.submissions[idx];
           if (!rec) return;
 
-          rec.sentStatus = "Sent";
-          saveAppState();
-          renderSubmissionsTable();
-
+          currentDispatchRecord = rec;
           const includeCorr = $("include-corrections-toggle").checked;
-          const fullMsg = buildResultMessage(rec, includeCorr);
-          const subject = encodeURIComponent(`Assessment Results — ${appState.course}`);
-          const body = encodeURIComponent(fullMsg);
+          const { plain, subject } = buildResultMessage(rec, includeCorr);
+
+          const mailtoSubject = encodeURIComponent(subject);
+          const mailtoBody = encodeURIComponent(plain);
+          $("mailto-result-link").href = `mailto:${encodeURIComponent(rec.email)}?subject=${mailtoSubject}&body=${mailtoBody}`;
 
           $("dispatch-target-email").textContent = rec.email;
-          $("result-message-preview").textContent = fullMsg;
-          $("mailto-result-link").href = `mailto:${encodeURIComponent(rec.email)}?subject=${subject}&body=${body}`;
+          $("result-message-preview").textContent = plain;
           $("result-dispatch-box").classList.remove("hidden");
+          $("emailjs-send-feedback").classList.add("hidden");
+
+          const emailjsReady = appState.emailjs.publicKey && appState.emailjs.serviceId && appState.emailjs.templateId;
+          if (emailjsReady) {
+            $("send-via-emailjs-btn").classList.remove("hidden");
+          } else {
+            $("send-via-emailjs-btn").classList.add("hidden");
+          }
+
+          $("result-dispatch-box").scrollIntoView({ behavior: "smooth", block: "nearest" });
         });
       });
     }
+
+    // EmailJS send handler
+    $("send-via-emailjs-btn").addEventListener("click", async () => {
+      if (!currentDispatchRecord) return;
+      const rec = currentDispatchRecord;
+      const includeCorr = $("include-corrections-toggle").checked;
+      const { plain, html, subject } = buildResultMessage(rec, includeCorr);
+
+      const feedback = $("emailjs-send-feedback");
+      feedback.classList.remove("hidden");
+      feedback.className = "text-xs rounded-lg p-2.5 bg-slate-800 text-slate-200";
+      feedback.textContent = "Sending email… please wait";
+
+      try {
+        emailjs.init({ publicKey: appState.emailjs.publicKey });
+
+        await emailjs.send(
+          appState.emailjs.serviceId,
+          appState.emailjs.templateId,
+          {
+            to_email: rec.email,
+            from_name: appState.instructor,
+            reply_to: "bobninja7000@gmail.com",
+            subject: subject,
+            message_html: html,
+            message: plain,
+            student_name: rec.name,
+            score: `${rec.score} / ${rec.total}`,
+            course: appState.course
+          }
+        );
+
+        rec.sentStatus = "Sent";
+        saveAppState();
+        renderSubmissionsTable();
+
+        feedback.className = "text-xs rounded-lg p-2.5 bg-emerald-900/60 text-emerald-200 border border-emerald-700";
+        feedback.textContent = `✓ Email sent successfully to ${rec.email} from bobninja7000@gmail.com`;
+      } catch (err) {
+        console.error(err);
+        feedback.className = "text-xs rounded-lg p-2.5 bg-rose-900/60 text-rose-200 border border-rose-700";
+        feedback.textContent = `Failed to send: ${err?.text || err?.message || "Unknown error"}. Check your EmailJS keys and template variables.`;
+      }
+    });
 
     $("copy-result-msg-btn").addEventListener("click", () => {
       const text = $("result-message-preview").textContent;
@@ -1315,6 +1543,7 @@ Course Instructor — ${appState.course}`;
       });
 
       saveAppState();
+      syncHeaderAndLabels();
       $("new-q-text").value = "";
       [0, 1, 2, 3].forEach((i) => { $(`new-q-opt${i}`).value = ""; });
       $("qbank-count").textContent = appState.questions.length;
@@ -1331,7 +1560,7 @@ Course Instructor — ${appState.course}`;
       const errors = [];
 
       let current = null;
-      let lastField = null; // "q" | "opt0" | "opt1" | "opt2" | "opt3"
+      let lastField = null;
 
       function finalizeCurrent() {
         if (!current) return;
@@ -1354,24 +1583,18 @@ Course Instructor — ${appState.course}`;
         lastField = null;
       }
 
-      // Regexes for flexible AI outputs:
-      // Question start: "1. ...", "1) ...", "Q1. ...", "Q1: ...", "**1.** ..."
-      const qStartRe = /^\s*(?:\*\*)?(?:Q(?:uestion)?\s*)?(\d+)[\.)\]:-]+(?:\*\*)?\s*(.+)$/i;
-      // Option line: "A. ...", "a) ...", "(A) ...", "- A. ...", "*B. ..."
-      const optRe = /^\s*(?:[-•]\s*)?(\*?)\s*\(?([A-Da-d])\)?[\.)\]:-]\s*(.+)$/;
-      // Answer line: "Answer: B", "Ans: B", "Correct Answer: B", "Correct: Option B", "**Answer:** B"
-      const ansRe = /^\s*(?:\*\*)?(?:Correct\s*)?(?:Ans(?:wer)?|Key)(?:\*\*)?\s*[:=-]\s*(?:\*\*)?(?:Option\s*)?\(?([A-Da-d])\)?(?:[\.)\]:-].*)?(?:\*\*)?\s*$/i;
+      const qStartRe = /^\s*(?:\*\*)?(?:Q(?:uestion)?\s*)?(\d+)[.)\]:-]+(?:\*\*)?\s*(.+)$/i;
+      const optRe = /^\s*(?:[-•]\s*)?(\*?)\s*\(?([A-Da-d])\)?[.)\]:-]\s*(.+)$/;
+      const ansRe = /^\s*(?:\*\*)?(?:Correct\s*)?(?:Ans(?:wer)?|Key)(?:\*\*)?\s*[:=-]\s*(?:\*\*)?(?:Option\s*)?\(?([A-Da-d])\)?(?:[.)\]:-].*)?(?:\*\*)?\s*$/i;
 
-      for (let rawLine of lines) {
+      for (const rawLine of lines) {
         const line = rawLine.trim();
         if (!line) continue;
 
-        // Skip markdown horizontal dividers or section headers like "---" or "### Section"
         if (/^[-=*_]{3,}$/.test(line) || /^#{1,6}\s+/.test(line)) {
           continue;
         }
 
-        // Check Answer line first
         const ansMatch = line.match(ansRe);
         if (ansMatch && current) {
           current.ans = letterMap[ansMatch[1].toUpperCase()];
@@ -1379,7 +1602,6 @@ Course Instructor — ${appState.course}`;
           continue;
         }
 
-        // Check Option line (A, B, C, D)
         const optMatch = line.match(optRe);
         if (optMatch && current) {
           const leadingStar = optMatch[1] === "*";
@@ -1387,7 +1609,6 @@ Course Instructor — ${appState.course}`;
           let optBody = optMatch[3].trim();
           const idx = letterMap[letter];
 
-          // Check if marked correct with trailing/leading * or "(Correct)"
           let isMarkedCorrect = leadingStar;
           if (/\*\s*$/.test(optBody)) {
             isMarkedCorrect = true;
@@ -1406,7 +1627,6 @@ Course Instructor — ${appState.course}`;
           continue;
         }
 
-        // Check new numbered question start
         const qMatch = line.match(qStartRe);
         if (qMatch) {
           finalizeCurrent();
@@ -1420,7 +1640,6 @@ Course Instructor — ${appState.course}`;
           continue;
         }
 
-        // Continuation of multi-line question or option text
         if (current && lastField === "q") {
           current.q += " " + line;
         } else if (current && lastField && lastField.startsWith("opt")) {
@@ -1451,7 +1670,7 @@ Course Instructor — ${appState.course}`;
 
       const { parsed, errors } = parseMassQuestions(raw);
       if (parsed.length === 0) {
-        const detail = errors.length ? `<br>• ${errors.slice(0, 3).join("<br>• ")}` : "";
+        const detail = errors.length ? `<br>• ${errors.slice(0, 3).map(escapeHtml).join("<br>• ")}` : "";
         showMassFeedback(false, `Could not detect valid questions. Make sure each question is numbered (1., 2., ...) with options A–D and an Answer line (e.g., Answer: B).${detail}`);
         return;
       }
@@ -1528,7 +1747,6 @@ Answer: C`;
     // DOWNLOAD STANDALONE index.html FILE
     // =========================================================================
     $("download-standalone-html-btn").addEventListener("click", () => {
-      // Embed current questions, duration, and metadata into defaultConfig so the downloaded file carries them globally
       const bakedState = {
         portalActive: appState.portalActive,
         program: appState.program,
@@ -1538,13 +1756,17 @@ Answer: C`;
         durationSeconds: appState.durationSeconds,
         registerText: appState.registerText,
         questions: appState.questions,
-        submissions: []
+        submissions: [],
+        emailjs: appState.emailjs
       };
+
+      const serializedState = JSON.stringify(bakedState, null, 2).replace(/<\/script>/gi, "<\\/script>");
       let sourceHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
       sourceHtml = sourceHtml.replace(
-        /const defaultConfig = \{[\s\S]*?submissions: \[\]\s*\};/,
-        "const defaultConfig = " + JSON.stringify(bakedState, null, 2) + ";"
+        /const defaultConfig = \{[\s\S]*?\n    \};/,
+        `const defaultConfig = ${serializedState};`
       );
+
       const blob = new Blob([sourceHtml], { type: "text/html;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -1559,4 +1781,3 @@ Answer: C`;
   </script>
 </body>
 </html>
-
