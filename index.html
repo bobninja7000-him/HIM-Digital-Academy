@@ -1,0 +1,845 @@
+<!-- ... existing code ... -->
+    function showOnlyView(viewId) {
+      ["portal-closed-view", "registration-gate-view", "exam-paper-view", "submitted-thankyou-view", "student-result-image-view", "instructor-dashboard-view"]
+        .forEach((id) => $(id).classList.add("hidden"));
+      $(viewId).classList.remove("hidden");
+<!-- ... existing code ... -->
+    <!-- VIEW 4: POST-SUBMISSION THANK YOU SCREEN -->
+    <section id="submitted-thankyou-view" class="hidden max-w-2xl mx-auto my-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 text-center space-y-4">
+      <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-3xl font-bold">
+        ✓
+      </div>
+      <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Thank You Very Much for Participating!</h2>
+      <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+        Your assessment submission for <strong id="ty-course-name" class="text-slate-800">SOFTWARE APPLICATION IN HEALTHCARE</strong> has been received and safely recorded.
+      </p>
+      <div class="bg-teal-50 border border-teal-200 rounded-xl p-4 text-sm text-teal-900 leading-relaxed">
+        You do not need to check back on this page for your results. Your instructor, <strong id="ty-instructor-name">BOB NINJA 🥷</strong>, will send your official result card directly to <strong id="ty-student-email">your Gmail address</strong> within <strong>5 minutes</strong>.
+      </div>
+      <div class="pt-2 text-xs text-slate-400">
+        Submission Reference: <span id="ty-ref-id" class="font-mono"></span> • Recorded at <span id="ty-time"></span>
+      </div>
+      <div class="pt-3">
+        <button id="ty-new-session-btn" type="button"
+          class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+          Return to Start Screen
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 4B: OFFICIAL STUDENT RESULT IMAGE VIEWER (OPENED VIA ?view_result=... IN GOOGLE/BROWSER) -->
+    <section id="student-result-image-view" class="hidden max-w-3xl mx-auto my-4 sm:my-6 space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider font-bold text-teal-700">Official Verified Result Slip</div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Student Assessment Result Card (Image Format)</h2>
+          <p class="text-xs text-slate-500">Generated directly as an official non-editable PNG score slip.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="student-download-png-btn" type="button"
+            class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+            ⬇ Download Result Image (PNG)
+          </button>
+          <button id="student-exit-result-btn" type="button"
+            class="px-3.5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold transition cursor-pointer">
+            Go to Portal
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/5 border border-slate-200 rounded-2xl p-2 sm:p-4 flex flex-col items-center justify-center">
+        <img id="student-result-png-img" alt="Official Student Result Score Card"
+          class="w-full max-w-2xl h-auto rounded-xl shadow-lg border border-slate-200 bg-white" />
+      </div>
+    </section>
+
+    <!-- VIEW 5: INSTRUCTOR / ADMIN DASHBOARD (HIDDEN UNLESS UNLOCKED) -->
+<!-- ... existing code ... -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Public Key</label>
+              <input id="cfg-emailjs-public" type="text" placeholder="e.g. xxxxxxxx..."
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Service ID</label>
+              <input id="cfg-emailjs-service" type="text" placeholder="e.g. service_xxxxxxx"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Template ID</label>
+              <input id="cfg-emailjs-template" type="text" placeholder="e.g. template_xxxxxxx"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">
+              Live Portal URL (Used for the “VIEW” Result Image Link in Student Emails)
+            </label>
+            <input id="cfg-portal-url" type="url" placeholder="https://ninja7000-him.github.io/"
+              class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+            <p class="text-[11px] text-slate-500 mt-1">
+              When a student clicks <strong>VIEW</strong> in Gmail, Google opens this URL with their encoded result slip and renders it immediately as a downloadable PNG image.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="save-emailjs-btn" type="button"
+              class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">
+              Save EmailJS & Portal URL Settings
+            </button>
+            <span id="emailjs-status" class="text-xs text-slate-500"></span>
+          </div>
+        </div>
+<!-- ... existing code ... -->
+          <!-- Formatted Result Message Box for Single-Click Dispatch / Copy / Mailto / EmailJS -->
+          <div id="result-dispatch-box" class="hidden bg-slate-900 text-slate-100 rounded-xl p-4 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold text-teal-300 uppercase tracking-wider">
+                Prepared Image Result Slip — <span id="dispatch-target-email"></span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="send-via-emailjs-btn" type="button"
+                  class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold cursor-pointer hidden">
+                  🚀 Send Now via EmailJS
+                </button>
+                <button id="download-admin-png-btn" type="button"
+                  class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold cursor-pointer">
+                  ⬇ Download PNG Slip
+                </button>
+                <button id="copy-result-link-btn" type="button"
+                  class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer">
+                  Copy Google Image Link
+                </button>
+                <button id="copy-result-msg-btn" type="button"
+                  class="px-3 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold cursor-pointer">
+                  Copy Email Summary
+                </button>
+                <a id="mailto-result-link" href="#" target="_blank" rel="noopener noreferrer"
+                  class="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold">
+                  Open in Gmail / Mail
+                </a>
+              </div>
+            </div>
+            <div id="emailjs-send-feedback" class="hidden text-xs rounded-lg p-2.5"></div>
+
+            <!-- Live Canvas-Generated PNG Preview for Instructor -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+              <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+                <div class="text-[11px] font-semibold text-teal-300 uppercase tracking-wider">
+                  Official PNG Image Preview (What Student Sees in Google)
+                </div>
+                <img id="admin-result-png-preview" alt="Student Score Card PNG Preview"
+                  class="w-full h-auto rounded-lg border border-slate-700 bg-white" />
+              </div>
+              <div class="space-y-2">
+                <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                  Email Body & Direct Google Image Viewer Link
+                </div>
+                <pre id="result-message-preview" class="whitespace-pre-wrap text-xs font-mono bg-slate-950 p-3 rounded-lg border border-slate-800 max-h-80 overflow-y-auto"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+<!-- ... existing code ... -->
+    const defaultConfig = {
+      portalActive: true,
+      program: "HIM",
+      course: "SOFTWARE APPLICATION IN HEALTHCARE",
+      instructor: "BOB NINJA 🥷",
+      pin: "HIM2026",
+      durationSeconds: 3600,
+      portalUrl: "https://ninja7000-him.github.io/",
+      registerText: "HIM/0001/26, BOB NINJA 🥷\nHIM/0002/26, Ama Mensah\nHIM/0003/26, Kwame Boateng",
+      questions: build120Questions(),
+      submissions: [],
+      emailjs: {
+        publicKey: "",
+        serviceId: "",
+        templateId: ""
+      }
+    };
+<!-- ... existing code ... -->
+    let badgeTapCount = 0;
+    let badgeTapTimer = null;
+    let currentDispatchRecord = null;
+    let currentAdminPngDataUrl = "";
+    let currentStudentPngDataUrl = "";
+    let toastTimer = null;
+<!-- ... existing code ... -->
+    function getSafePortalUrl() {
+      try {
+        const href = window.location.href || "";
+        if (href.startsWith("http://") || href.startsWith("https://")) {
+          return href.split("?")[0].split("#")[0];
+        }
+      } catch (e) {
+        // Fallback when running inside about:srcdoc preview
+      }
+      const configured = (appState.portalUrl || "").trim();
+      if (configured && (configured.startsWith("http://") || configured.startsWith("https://"))) {
+        return configured.split("?")[0].split("#")[0];
+      }
+      return "https://ninja7000-him.github.io/";
+    }
+
+    // =========================================================================
+    // URL-SAFE UTF-8 BASE64 ENCODER / DECODER FOR RESULT IMAGE LINK
+    // =========================================================================
+    function encodeResultPayload(payloadObj) {
+      const json = JSON.stringify(payloadObj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeResultPayload(encodedStr) {
+      let b64 = String(encodedStr || "").replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      const json = new TextDecoder().decode(bytes);
+      return JSON.parse(json);
+    }
+
+    function buildStudentResultViewUrl(rec, includeCorrections) {
+      const baseUrl = getSafePortalUrl();
+      const compactMissed = includeCorrections && Array.isArray(rec.missedItems)
+        ? rec.missedItems.slice(0, 40).map((m) => ({
+            n: m.number,
+            q: String(m.question || "").slice(0, 140),
+            y: String(m.chosenText || "").slice(0, 90),
+            c: String(m.correctText || "").slice(0, 90)
+          }))
+        : [];
+
+      const payload = {
+        v: 1,
+        p: appState.program,
+        c: appState.course,
+        i: appState.instructor,
+        n: rec.name,
+        x: rec.indexNo,
+        r: rec.id,
+        s: Number(rec.score),
+        t: Number(rec.total),
+        d: rec.submittedAt,
+        ic: includeCorrections ? 1 : 0,
+        m: compactMissed
+      };
+
+      const encoded = encodeResultPayload(payload);
+      const sep = baseUrl.includes("?") ? "&" : "?";
+      return `${baseUrl}${sep}view_result=${encoded}`;
+    }
+
+    // =========================================================================
+    // HIGH-RESOLUTION HTML5 CANVAS PNG SCORE CARD GENERATOR
+    // =========================================================================
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let line = "";
+      for (let i = 0; i < words.length; i++) {
+        const test = line ? line + " " + words[i] : words[i];
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = words[i];
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines.length ? lines : [""];
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function renderScoreCardPng(data) {
+      const scale = 2;
+      const width = 920;
+      const pad = 44;
+      const innerW = width - pad * 2;
+
+      const missedList = data.includeCorrections && Array.isArray(data.missedItems) ? data.missedItems : [];
+      const measureCanvas = document.createElement("canvas");
+      const mCtx = measureCanvas.getContext("2d");
+
+      // Pre-calculate height for missed corrections if included
+      let correctionsHeight = 0;
+      const preparedMissed = [];
+      if (data.includeCorrections) {
+        if (missedList.length === 0) {
+          correctionsHeight = 76;
+        } else {
+          correctionsHeight = 52;
+          mCtx.font = "600 15px Inter, Arial, sans-serif";
+          missedList.forEach((m) => {
+            const qLines = wrapCanvasLines(mCtx, `Q${m.number}: ${m.question}`, innerW - 44);
+            mCtx.font = "500 14px Inter, Arial, sans-serif";
+            const yLines = wrapCanvasLines(mCtx, `Your Answer: ${m.chosenText}`, innerW - 44);
+            const cLines = wrapCanvasLines(mCtx, `Correct Answer: ${m.correctText}`, innerW - 44);
+            const blockH = 22 + qLines.length * 21 + yLines.length * 20 + cLines.length * 20 + 16;
+            preparedMissed.push({ qLines, yLines, cLines, blockH });
+            correctionsHeight += blockH + 10;
+            mCtx.font = "600 15px Inter, Arial, sans-serif";
+          });
+        }
+      }
+
+      const baseTopHeight = 620;
+      const footerHeight = 105;
+      const totalHeight = baseTopHeight + correctionsHeight + footerHeight;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width * scale;
+      canvas.height = totalHeight * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(scale, scale);
+
+      // Page background
+      ctx.fillStyle = "#eef6df";
+      ctx.fillRect(0, 0, width, totalHeight);
+
+      // Subtle diagonal watermark pattern
+      ctx.save();
+      ctx.fillStyle = "rgba(15, 118, 110, 0.045)";
+      ctx.font = "800 34px Inter, Arial, sans-serif";
+      for (let wy = 140; wy < totalHeight; wy += 220) {
+        ctx.save();
+        ctx.translate(width / 2, wy);
+        ctx.rotate(-0.14);
+        ctx.textAlign = "center";
+        ctx.fillText("OFFICIAL UDS • HIM RESULT SLIP", 0, 0);
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // Main white card container
+      const cardX = 28;
+      const cardY = 28;
+      const cardW = width - 56;
+      const cardH = totalHeight - 56;
+
+      ctx.save();
+      ctx.shadowColor = "rgba(15, 23, 42, 0.12)";
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 8;
+      ctx.fillStyle = "#ffffff";
+      drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 22);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.5;
+      drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 22);
+      ctx.stroke();
+
+      // Top Dark Slate Academic Banner
+      ctx.save();
+      drawRoundedRect(ctx, cardX, cardY, cardW, 134, 22);
+      ctx.clip();
+      const grad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + 134);
+      grad.addColorStop(0, "#0f172a");
+      grad.addColorStop(1, "#115e59");
+      ctx.fillStyle = grad;
+      ctx.fillRect(cardX, cardY, cardW, 134);
+      ctx.restore();
+
+      // HIM Emblem Badge
+      ctx.fillStyle = "#0d9488";
+      drawRoundedRect(ctx, cardX + 32, cardY + 32, 64, 64, 16);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 20px Inter, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(String(data.program || "HIM").slice(0, 5), cardX + 64, cardY + 71);
+
+      // University & Department Title
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#99f6e4";
+      ctx.font = "700 12px Inter, Arial, sans-serif";
+      ctx.fillText("UNIVERSITY FOR DEVELOPMENT STUDIES • DUNGU CAMPUS", cardX + 114, cardY + 46);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "600 12px Inter, Arial, sans-serif";
+      ctx.fillText("SCHOOL OF PUBLIC HEALTH • DEPT. OF EBDC", cardX + 114, cardY + 67);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 20px Inter, Arial, sans-serif";
+      const courseLines = wrapCanvasLines(ctx, data.course, cardW - 150);
+      ctx.fillText(courseLines[0], cardX + 114, cardY + 97);
+
+      // Green Score Highlight Box
+      const scoreBoxY = cardY + 158;
+      ctx.fillStyle = "#f0fdf4";
+      drawRoundedRect(ctx, cardX + 32, scoreBoxY, cardW - 64, 162, 18);
+      ctx.fill();
+      ctx.strokeStyle = "#86efac";
+      ctx.lineWidth = 1.5;
+      drawRoundedRect(ctx, cardX + 32, scoreBoxY, cardW - 64, 162, 18);
+      ctx.stroke();
+
+      ctx.fillStyle = "#166534";
+      ctx.font = "700 13px Inter, Arial, sans-serif";
+      ctx.fillText("OFFICIAL RELEASED ASSESSMENT SCORE", cardX + 58, scoreBoxY + 34);
+
+      ctx.fillStyle = "#15803d";
+      ctx.font = "800 58px Inter, Arial, sans-serif";
+      ctx.fillText(`${data.score} / ${data.total}`, cardX + 58, scoreBoxY + 104);
+
+      const pctVal = data.total > 0 ? ((data.score / data.total) * 100).toFixed(1) : "0.0";
+      const passed = Number(pctVal) >= 50;
+
+      // Right-side Percentage & Status Pill inside Score Box
+      const badgeW = 210;
+      const badgeX = cardX + cardW - 32 - badgeW - 24;
+      ctx.fillStyle = passed ? "#dcfce7" : "#fef3c7";
+      drawRoundedRect(ctx, badgeX, scoreBoxY + 28, badgeW, 106, 14);
+      ctx.fill();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = passed ? "#14532d" : "#78350f";
+      ctx.font = "800 32px Inter, Arial, sans-serif";
+      ctx.fillText(`${pctVal}%`, badgeX + badgeW / 2, scoreBoxY + 74);
+
+      ctx.font = "700 13px Inter, Arial, sans-serif";
+      ctx.fillText(passed ? "VERIFIED • PASS" : "VERIFIED • RECORDED", badgeX + badgeW / 2, scoreBoxY + 104);
+
+      ctx.fillStyle = "#475569";
+      ctx.textAlign = "left";
+      ctx.font = "500 13px Inter, Arial, sans-serif";
+      ctx.fillText(`Course: ${data.course}`, cardX + 58, scoreBoxY + 140);
+
+      // Candidate Metadata Grid
+      const gridY = scoreBoxY + 186;
+      const colW = (cardW - 80) / 2;
+      const fields = [
+        { label: "CANDIDATE FULL NAME", value: data.name },
+        { label: "INDEX / STUDENT ID", value: data.indexNo },
+        { label: "SUBMISSION REFERENCE", value: data.refId },
+        { label: "DATE & TIME RECORDED", value: data.submittedAt }
+      ];
+
+      fields.forEach((f, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const fx = cardX + 32 + col * (colW + 16);
+        const fy = gridY + row * 82;
+
+        ctx.fillStyle = "#f8fafc";
+        drawRoundedRect(ctx, fx, fy, colW, 70, 12);
+        ctx.fill();
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 1;
+        drawRoundedRect(ctx, fx, fy, colW, 70, 12);
+        ctx.stroke();
+
+        ctx.fillStyle = "#64748b";
+        ctx.font = "700 11px Inter, Arial, sans-serif";
+        ctx.fillText(f.label, fx + 16, fy + 24);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "700 16px Inter, Arial, sans-serif";
+        const valText = String(f.value || "—");
+        ctx.fillText(valText.length > 34 ? valText.slice(0, 33) + "…" : valText, fx + 16, fy + 50);
+      });
+
+      // Optional Missed Questions Review Section
+      let cursorY = gridY + 182;
+      if (data.includeCorrections) {
+        if (missedList.length === 0) {
+          ctx.fillStyle = "#ecfdf5";
+          drawRoundedRect(ctx, cardX + 32, cursorY, cardW - 64, 54, 12);
+          ctx.fill();
+          ctx.fillStyle = "#065f46";
+          ctx.font = "700 14px Inter, Arial, sans-serif";
+          ctx.fillText("✓ Excellent Work — All assessment questions were answered correctly!", cardX + 50, cursorY + 32);
+          cursorY += 76;
+        } else {
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "800 15px Inter, Arial, sans-serif";
+          ctx.fillText(`Questions Missed / Answered Incorrectly (${missedList.length}) — Study Review:`, cardX + 32, cursorY + 24);
+          cursorY += 42;
+
+          preparedMissed.forEach((item) => {
+            ctx.fillStyle = "#f8fafc";
+            drawRoundedRect(ctx, cardX + 32, cursorY, cardW - 64, item.blockH, 12);
+            ctx.fill();
+            ctx.strokeStyle = "#e2e8f0";
+            ctx.lineWidth = 1;
+            drawRoundedRect(ctx, cardX + 32, cursorY, cardW - 64, item.blockH, 12);
+            ctx.stroke();
+
+            let ty = cursorY + 24;
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "600 15px Inter, Arial, sans-serif";
+            item.qLines.forEach((ln) => {
+              ctx.fillText(ln, cardX + 48, ty);
+              ty += 21;
+            });
+
+            ctx.fillStyle = "#b91c1c";
+            ctx.font = "500 14px Inter, Arial, sans-serif";
+            item.yLines.forEach((ln) => {
+              ctx.fillText(ln, cardX + 48, ty);
+              ty += 20;
+            });
+
+            ctx.fillStyle = "#15803d";
+            ctx.font = "600 14px Inter, Arial, sans-serif";
+            item.cLines.forEach((ln) => {
+              ctx.fillText(ln, cardX + 48, ty);
+              ty += 20;
+            });
+
+            cursorY += item.blockH + 10;
+          });
+        }
+      }
+
+      // Footer & Instructor Verification Bar
+      const footY = totalHeight - 56 - 78;
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.beginPath();
+      ctx.moveTo(cardX + 32, footY);
+      ctx.lineTo(cardX + cardW - 32, footY);
+      ctx.stroke();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "700 14px Inter, Arial, sans-serif";
+      ctx.fillText(`Issued by: ${data.instructor}`, cardX + 32, footY + 30);
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "500 12px Inter, Arial, sans-serif";
+      ctx.fillText(`Program: ${data.program} • Official Electronic Result Image • bobninja7000@gmail.com`, cardX + 32, footY + 52);
+
+      return canvas.toDataURL("image/png");
+    }
+
+    function downloadDataUrlPng(dataUrl, filename) {
+      if (!dataUrl) return;
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    // =========================================================================
+    // CHECK FOR STUDENT ?view_result=... LINK ON PAGE LOAD (GOOGLE VIEWER)
+    // =========================================================================
+    function checkIncomingStudentResultLink() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const token = params.get("view_result");
+        if (!token) return false;
+
+        const decoded = decodeResultPayload(token);
+        if (!decoded || typeof decoded.s === "undefined") return false;
+
+        const mappedMissed = Array.isArray(decoded.m)
+          ? decoded.m.map((item) => ({
+              number: item.n,
+              question: item.q,
+              chosenText: item.y,
+              correctText: item.c
+            }))
+          : [];
+
+        const pngUrl = renderScoreCardPng({
+          program: decoded.p || appState.program,
+          course: decoded.c || appState.course,
+          instructor: decoded.i || appState.instructor,
+          name: decoded.n || "Student",
+          indexNo: decoded.x || "Not Provided",
+          refId: decoded.r || "HIM-VERIFIED",
+          score: Number(decoded.s) || 0,
+          total: Number(decoded.t) || 120,
+          submittedAt: decoded.d || "",
+          includeCorrections: Boolean(decoded.ic),
+          missedItems: mappedMissed
+        });
+
+        currentStudentPngDataUrl = pngUrl;
+        $("student-result-png-img").src = pngUrl;
+        $("header-course-title").textContent = decoded.c || appState.course;
+        $("header-program-name").textContent = decoded.p || appState.program;
+        $("header-instructor-name").textContent = decoded.i || appState.instructor;
+
+        showOnlyView("student-result-image-view");
+        return true;
+      } catch (e) {
+        console.error("Failed to decode student result link:", e);
+        return false;
+      }
+    }
+
+    $("student-download-png-btn").addEventListener("click", () => {
+      downloadDataUrlPng(currentStudentPngDataUrl, "HIM-Official-Result-Card.png");
+      showToast("Result PNG image downloaded.", "success");
+    });
+
+    $("student-exit-result-btn").addEventListener("click", () => {
+      try {
+        const cleanUrl = window.location.href.split("?")[0].split("#")[0];
+        window.history.replaceState({}, document.title, cleanUrl);
+      } catch (e) {
+        // Ignore history restrictions in sandbox
+      }
+      refreshStudentFacingView();
+    });
+
+    // =========================================================================
+    // HEADER & VIEW ROUTING
+    // =========================================================================
+<!-- ... existing code ... -->
+    function populateAdminFields() {
+      $("cfg-program").value = appState.program;
+      $("cfg-course").value = appState.course;
+      $("cfg-instructor").value = appState.instructor;
+      $("cfg-pin").value = appState.pin;
+
+      const totalMins = Math.round((appState.durationSeconds || 3600) / 60);
+      $("cfg-hours").value = Math.min(24, Math.floor(totalMins / 60));
+      $("cfg-minutes").value = totalMins % 60;
+
+      $("register-textarea").value = appState.registerText || "";
+      $("qbank-count").textContent = appState.questions.length;
+
+      $("cfg-emailjs-public").value = appState.emailjs.publicKey || "";
+      $("cfg-emailjs-service").value = appState.emailjs.serviceId || "";
+      $("cfg-emailjs-template").value = appState.emailjs.templateId || "";
+      $("cfg-portal-url").value = appState.portalUrl || getSafePortalUrl();
+      updateEmailJSStatus();
+<!-- ... existing code ... -->
+    $("save-emailjs-btn").addEventListener("click", () => {
+      appState.emailjs = {
+        publicKey: $("cfg-emailjs-public").value.trim(),
+        serviceId: $("cfg-emailjs-service").value.trim(),
+        templateId: $("cfg-emailjs-template").value.trim()
+      };
+      const enteredUrl = $("cfg-portal-url").value.trim();
+      if (enteredUrl) {
+        appState.portalUrl = enteredUrl;
+      }
+      saveAppState();
+      updateEmailJSStatus();
+      showToast("EmailJS & Portal URL settings saved.", "success");
+    });
+<!-- ... existing code ... -->
+    // =========================================================================
+    // SUBMISSIONS & SINGLE-CLICK RESULT DISPATCH
+    // =========================================================================
+    function buildResultMessage(rec, includeCorrections) {
+      const pct = rec.total > 0 ? ((rec.score / rec.total) * 100).toFixed(1) : "0.0";
+      const course = escapeHtml(appState.course);
+      const studentName = escapeHtml(rec.name);
+      const indexNo = escapeHtml(rec.indexNo);
+      const refId = escapeHtml(rec.id);
+      const submittedAt = escapeHtml(rec.submittedAt);
+      const instructor = escapeHtml(appState.instructor);
+      const viewUrl = buildStudentResultViewUrl(rec, includeCorrections);
+      const safeViewUrl = escapeHtml(viewUrl);
+
+      const pngDataUrl = renderScoreCardPng({
+        program: appState.program,
+        course: appState.course,
+        instructor: appState.instructor,
+        name: rec.name,
+        indexNo: rec.indexNo,
+        refId: rec.id,
+        score: rec.score,
+        total: rec.total,
+        submittedAt: rec.submittedAt,
+        includeCorrections,
+        missedItems: rec.missedItems || []
+      });
+
+      let plain = `Subject: Score released: ${appState.course}
+
+Dear ${rec.name},
+
+Your official result image slip has been released for ${appState.course}.
+
+VIEW YOUR OFFICIAL RESULT IMAGE IN GOOGLE:
+${viewUrl}
+
+Student Name: ${rec.name}
+Index Number: ${rec.indexNo}
+Submission Ref: ${rec.id}
+Submitted: ${rec.submittedAt}
+
+Best regards,
+${appState.instructor}
+Course Instructor — ${appState.course}
+bobninja7000@gmail.com`;
+
+      let html = `
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#444444;">
+  <tr><td style="padding:0;background:#eef6df;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:760px;margin:0 auto;border-collapse:collapse;">
+      <tr><td style="padding:44px 6%;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background:#ffffff;border-collapse:collapse;border-radius:12px;">
+          <tr><td style="padding:40px 44px 10px;font-size:24px;line-height:1.25;font-weight:700;color:#444444;">Your official result card has been released for ${course}.</td></tr>
+          <tr><td style="padding:18px 44px 6px;font-size:26px;line-height:1.25;color:#444444;">${course}</td></tr>
+          <tr><td style="padding:0 44px 20px;font-size:44px;line-height:1.15;font-weight:700;color:#39952b;">${Number(rec.score)} / ${Number(rec.total)} <span style="font-size:22px;color:#166534;">(${pct}%)</span></td></tr>
+          <tr><td style="padding:0 44px 18px;font-size:14px;line-height:1.5;color:#555555;">Click the button below to open and download your official <strong>PNG Result Card Image</strong> directly in Google:</td></tr>
+          <tr><td style="padding:0 44px 44px;">
+            <a href="${safeViewUrl}" target="_blank" style="display:inline-block;min-width:190px;padding:20px 28px;background:#39952b;color:#ffffff;text-decoration:none;text-align:center;font-size:20px;line-height:1.2;font-weight:700;border-radius:8px;">VIEW RESULT IMAGE</a>
+          </td></tr>
+        </table>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+<div style="max-width:660px;margin:22px auto 0;padding:0 18px;font-family:Arial,Helvetica,sans-serif;color:#444444;">
+  <p style="font-size:15px;line-height:1.5;">Dear ${studentName},</p>
+  <p style="font-size:13px;line-height:1.6;color:#666666;">Student Name: <strong>${studentName}</strong><br>Index Number: ${indexNo}<br>Submission Ref: ${refId}<br>Submitted: ${submittedAt}</p>
+  <p style="font-size:14px;line-height:1.5;margin-top:24px;">Best regards,<br><strong>${instructor}</strong><br>Course Instructor — ${course}<br><a href="mailto:bobninja7000@gmail.com" style="color:#39952b;">bobninja7000@gmail.com</a></p>
+</div>`;
+
+      return { plain, html, subject: `Score released: ${appState.course}`, viewUrl, pngDataUrl };
+    }
+
+    function prepareDispatchForRecord(rec) {
+      if (!rec) return;
+      currentDispatchRecord = rec;
+      const includeCorr = $("include-corrections-toggle").checked;
+      const { plain, subject, viewUrl, pngDataUrl } = buildResultMessage(rec, includeCorr);
+
+      currentAdminPngDataUrl = pngDataUrl;
+      $("admin-result-png-preview").src = pngDataUrl;
+
+      const mailtoSubject = encodeURIComponent(subject);
+      const mailtoBody = encodeURIComponent(plain);
+      $("mailto-result-link").href = `mailto:${encodeURIComponent(rec.email)}?subject=${mailtoSubject}&body=${mailtoBody}`;
+
+      $("dispatch-target-email").textContent = rec.email;
+      $("result-message-preview").textContent = plain;
+      $("result-dispatch-box").classList.remove("hidden");
+      $("emailjs-send-feedback").classList.add("hidden");
+
+      $("copy-result-link-btn").onclick = () => {
+        copyTextSafely(viewUrl, "Google Result Image link copied!");
+      };
+      $("download-admin-png-btn").onclick = () => {
+        const safeName = (rec.name || "student").replace(/[^a-z0-9_-]/gi, "_");
+        downloadDataUrlPng(currentAdminPngDataUrl, `${safeName}-Result-Card.png`);
+        showToast("PNG Score Card downloaded.", "success");
+      };
+
+      const emailjsReady = appState.emailjs.publicKey && appState.emailjs.serviceId && appState.emailjs.templateId;
+      if (emailjsReady) {
+        $("send-via-emailjs-btn").classList.remove("hidden");
+      } else {
+        $("send-via-emailjs-btn").classList.add("hidden");
+      }
+
+      $("result-dispatch-box").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    $("include-corrections-toggle").addEventListener("change", () => {
+      if (currentDispatchRecord && !$("result-dispatch-box").classList.contains("hidden")) {
+        prepareDispatchForRecord(currentDispatchRecord);
+      }
+    });
+<!-- ... existing code ... -->
+      document.querySelectorAll(".send-single-result-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.subIdx);
+          const rec = appState.submissions[idx];
+          prepareDispatchForRecord(rec);
+        });
+      });
+    }
+
+    $("send-via-emailjs-btn").addEventListener("click", async () => {
+      if (!currentDispatchRecord) return;
+      const rec = currentDispatchRecord;
+      const includeCorr = $("include-corrections-toggle").checked;
+      const { plain, html, subject, viewUrl } = buildResultMessage(rec, includeCorr);
+
+      const feedback = $("emailjs-send-feedback");
+      feedback.classList.remove("hidden");
+      feedback.className = "text-xs rounded-lg p-2.5 bg-slate-800 text-slate-200";
+      feedback.textContent = "Sending email… please wait";
+
+      try {
+        if (typeof emailjs === "undefined") {
+          throw new Error("EmailJS library did not load.");
+        }
+        emailjs.init({ publicKey: appState.emailjs.publicKey });
+
+        await emailjs.send(
+          appState.emailjs.serviceId,
+          appState.emailjs.templateId,
+          {
+            to_email: rec.email,
+            from_name: appState.instructor,
+            reply_to: "bobninja7000@gmail.com",
+            subject: subject,
+            message_html: html,
+            message: plain,
+            student_name: rec.name,
+            score: `${rec.score} / ${rec.total}`,
+            course: appState.course,
+            view_url: viewUrl,
+            result_image_note: "Click VIEW RESULT IMAGE to view and save your official PNG score card in Google."
+          }
+        );
+<!-- ... existing code ... -->
+    // =========================================================================
+    // DOWNLOAD STANDALONE index.html FILE
+    // =========================================================================
+    $("download-standalone-html-btn").addEventListener("click", () => {
+      const bakedState = {
+        portalActive: appState.portalActive,
+        program: appState.program,
+        course: appState.course,
+        instructor: appState.instructor,
+        pin: appState.pin,
+        durationSeconds: appState.durationSeconds,
+        portalUrl: appState.portalUrl || getSafePortalUrl(),
+        registerText: appState.registerText,
+        questions: appState.questions,
+        submissions: [],
+        emailjs: appState.emailjs
+      };
+      let sourceHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      sourceHtml = sourceHtml.replace(
+        /const defaultConfig = \{[\s\S]*?emailjs: \{[\s\S]*?\}\s*\};/,
+        "const defaultConfig = " + JSON.stringify(bakedState, null, 2) + ";"
+      );
+      const blob = new Blob([sourceHtml], { type: "text/html;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Downloaded index.html ready for GitHub Pages.", "success");
+    });
+
+    // Initial render: if student opened ?view_result=... from Gmail, display PNG Result Image Viewer immediately
+    if (!checkIncomingStudentResultLink()) {
+      refreshStudentFacingView();
+    }
+  </script>
+</body>
+</html>
