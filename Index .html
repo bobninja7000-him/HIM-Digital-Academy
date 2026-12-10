@@ -1,0 +1,2731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOFTWARE APPLICATION IN HEALTHCARE — HIM Assessment Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html {
+      overflow-x: clip;
+      max-width: 100%;
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f4f7fa;
+      color: #0f172a;
+      overflow-x: clip;
+      max-width: 100%;
+      position: relative;
+    }
+    .page-shell {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .exam-protected {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+    .option-card {
+      transition: all 0.15s ease;
+      min-width: 0;
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+    .option-card:hover {
+      border-color: #0d9488;
+      background-color: #f0fdfa;
+    }
+    .option-radio:checked + .option-label {
+      border-color: #0f766e;
+      background-color: #ccfbf1;
+      font-weight: 600;
+      color: #115e59;
+    }
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <div class="page-shell">
+
+  <!-- Top Academic Header -->
+  <header id="top-header" class="bg-slate-900 text-white border-b border-slate-800 shadow-sm w-full max-w-full">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 min-w-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="him-secret-badge" type="button" title="HIM Portal"
+          class="w-11 h-11 rounded-xl bg-teal-600 hover:bg-teal-500 active:scale-95 transition flex items-center justify-center font-extrabold text-sm tracking-wider shadow cursor-pointer shrink-0">
+          HIM
+        </button>
+        <div class="min-w-0">
+          <div class="text-[11px] uppercase tracking-widest text-teal-300 font-semibold break-words">
+            University for Development Studies, Dungu Campus • School of Public Health • Dept. of EBDC
+          </div>
+          <h1 id="header-course-title" class="text-base sm:text-lg font-bold tracking-tight break-words">
+            SOFTWARE APPLICATION IN HEALTHCARE
+          </h1>
+          <div class="text-xs text-slate-300 break-words">
+            Program: <span id="header-program-name" class="font-semibold text-white">HIM</span>
+            &nbsp;•&nbsp;
+            Instructor: <span id="header-instructor-name" class="font-semibold text-teal-200">BOB NINJA 🥷</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="live-status-pill" class="flex items-center gap-2 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-full text-xs font-medium shrink-0">
+        <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span id="status-text">Portal Active</span>
+      </div>
+    </div>
+
+    <!-- Sticky Exam Bar (Shown Only During Active Exam) -->
+    <div id="sticky-exam-bar" class="hidden sticky top-0 z-30 bg-teal-900/95 backdrop-blur border-t border-teal-700 text-white shadow-md w-full max-w-full">
+      <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 min-w-0">
+        <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm min-w-0">
+          <div class="truncate max-w-full">
+            <span class="text-teal-200">Student:</span>
+            <strong id="bar-student-name" class="ml-1">—</strong>
+          </div>
+          <div class="bg-teal-950/80 px-2.5 py-1 rounded-md border border-teal-700 shrink-0">
+            Answered: <strong id="bar-answered-count">0</strong> / <strong id="bar-total-count">50</strong>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <div class="text-xs sm:text-sm font-mono bg-slate-950 px-3 py-1 rounded-md border border-teal-600">
+            Time Left: <span id="countdown-display" class="font-bold text-amber-300">01:00:00</span>
+          </div>
+          <button id="bar-submit-btn" type="button"
+            class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-lg transition cursor-pointer">
+            Submit Quiz
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 min-w-0">
+
+    <!-- VIEW 0: STUDENT PNG RESULT CARD VIEWER (OPENED VIA ?view_result=... IN GOOGLE/CHROME) -->
+    <section id="student-result-image-view" class="hidden max-w-4xl mx-auto my-4 space-y-5 w-full min-w-0">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7 space-y-5 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div class="min-w-0">
+            <span class="inline-block text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">
+              Official Score Slip • Image Format (PNG)
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">Student Assessment Result Card</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="toggle-student-correction-btn" type="button"
+              class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+              View Correction
+            </button>
+            <button id="download-student-result-png-btn" type="button"
+              class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shadow-sm transition cursor-pointer">
+              ⬇ Download Result Image (PNG)
+            </button>
+            <button id="back-to-portal-from-result-btn" type="button"
+              class="px-3.5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold transition cursor-pointer">
+              Open Portal
+            </button>
+          </div>
+        </div>
+
+        <!-- Large Score First (1/50 style) -->
+        <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-6 sm:p-7 text-center space-y-1.5">
+          <div class="text-sm font-extrabold uppercase tracking-widest text-emerald-800">Official Score</div>
+          <div id="student-big-score-display" class="text-6xl sm:text-7xl font-extrabold text-emerald-700 tracking-tight">1/50</div>
+          <div id="student-big-score-meta" class="text-base sm:text-lg font-bold text-slate-700 break-words"></div>
+        </div>
+
+        <div class="bg-slate-100 rounded-xl p-3 sm:p-4 border border-slate-200 flex justify-center">
+          <img id="student-result-png-img" alt="Official Student Result Slip"
+            class="max-w-full h-auto rounded-lg shadow-md border border-slate-300 bg-white" />
+        </div>
+
+        <!-- Large Correction Panel (Big Text for 50+ Questions & Theory) -->
+        <div id="student-correction-panel" class="hidden bg-slate-50 border-2 border-indigo-200 rounded-2xl p-5 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 pb-3.5">
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Detailed Question Corrections</h3>
+            <span id="student-correction-count" class="text-sm sm:text-base font-extrabold px-3.5 py-1.5 rounded-full bg-indigo-100 text-indigo-800"></span>
+          </div>
+          <div id="student-correction-list" class="space-y-5"></div>
+        </div>
+
+        <p class="text-sm text-slate-600 text-center">
+          Tip: Press and hold the image (or click <strong>Download Result Image</strong>) to save this official result slip directly to your phone gallery or files.
+        </p>
+      </div>
+    </section>
+
+    <!-- VIEW 1: PORTAL CLOSED / NO ACTIVE QUIZ -->
+    <section id="portal-closed-view" class="hidden max-w-2xl mx-auto my-10 bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center w-full min-w-0">
+      <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-4 text-2xl font-bold">
+        ⏸
+      </div>
+      <h2 class="text-xl font-bold text-slate-900 mb-2">Assessment Portal Currently Paused</h2>
+      <p class="text-sm text-slate-600 leading-relaxed break-words">
+        There is currently no active quiz session open for <strong id="closed-program-label">HIM</strong> (<strong id="closed-course-label">SOFTWARE APPLICATION IN HEALTHCARE</strong>). Please wait for your instructor, <strong id="closed-instructor-label">BOB NINJA 🥷</strong>, to announce when the next assessment opens.
+      </p>
+    </section>
+
+    <!-- VIEW 2: PRE-QUIZ REGISTRATION GATE -->
+    <section id="registration-gate-view" class="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden w-full min-w-0">
+      <div class="bg-gradient-to-r from-teal-700 to-slate-800 px-6 py-5 text-white">
+        <div class="text-xs uppercase tracking-wider text-teal-200 font-semibold">Level 100 • First Trimester Assessment</div>
+        <h2 id="gate-course-heading" class="text-xl font-bold mt-0.5 break-words">SOFTWARE APPLICATION IN HEALTHCARE</h2>
+        <p class="text-xs sm:text-sm text-slate-200 mt-1">
+          Enter a valid <strong>@gmail.com</strong> address and your details below to open the <span id="gate-q-count-inline">50</span> assessment questions (minimum 50 questions, including objective &amp; theory prompts). Closing or refreshing the browser before submitting will restart your session.
+        </p>
+      </div>
+
+      <form id="student-gate-form" class="p-6 space-y-4">
+        <div id="gate-error-box" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-sm px-4 py-3 rounded-xl"></div>
+
+        <div>
+          <label for="student-index-input" class="block text-sm font-semibold text-slate-700 mb-1">
+            Index / Student ID <span class="text-xs font-normal text-slate-400">(Optional — auto-fills name if on register)</span>
+          </label>
+          <input id="student-index-input" type="text" placeholder="HIM/0000/26"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500" />
+          <p id="autofill-notice" class="hidden text-xs text-teal-700 font-medium mt-1">
+            ✓ Matched register record — Full Name populated automatically.
+          </p>
+        </div>
+
+        <div>
+          <label for="student-name-input" class="block text-sm font-semibold text-slate-700 mb-1">
+            Full Name <span class="text-rose-600">*</span>
+          </label>
+          <input id="student-name-input" type="text" required placeholder="Enter your full name"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500" />
+        </div>
+
+        <div>
+          <label for="student-email-input" class="block text-sm font-semibold text-slate-700 mb-1">
+            Gmail Address <span class="text-rose-600">*</span>
+          </label>
+          <input id="student-email-input" type="email" required placeholder="studentname@gmail.com"
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500" />
+          <p class="text-[11px] text-slate-500 mt-1">
+            Must be a valid <strong>@gmail.com</strong> address before the assessment opens.
+          </p>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-600 space-y-1">
+          <div class="font-semibold text-slate-800">Exam Rules:</div>
+          <div>• You must enter a valid <strong>@gmail.com</strong> address before the questions open.</div>
+          <div>• All <strong><span id="gate-rule-q-count">50</span> questions</strong> (minimum 50, covering objective and theory items) appear together on one scrollable page once you start.</div>
+          <div>• When the timer expires, your answers are submitted automatically.</div>
+          <div>• After submitting, your responses are recorded for your instructor to review and send results to your Gmail.</div>
+        </div>
+
+        <button type="submit"
+          class="w-full bg-teal-700 hover:bg-teal-600 active:scale-[0.99] text-white font-bold py-3 rounded-xl shadow-sm transition cursor-pointer">
+          Start Assessment (<span id="gate-btn-q-count">50</span> Questions)
+        </button>
+      </form>
+    </section>
+
+    <!-- VIEW 3: ACTIVE EXAM PAPER (ALL QUESTIONS AT ONCE — OBJECTIVE & THEORY) -->
+    <section id="exam-paper-view" class="hidden exam-protected space-y-6 w-full min-w-0">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4 min-w-0">
+        <div class="min-w-0">
+          <h2 id="paper-course-title" class="text-lg font-bold text-slate-900 break-words">SOFTWARE APPLICATION IN HEALTHCARE</h2>
+          <p class="text-xs text-slate-500 break-words">
+            Candidate: <strong id="paper-student-name" class="text-slate-700"></strong> •
+            Gmail: <strong id="paper-student-email" class="text-slate-700"></strong> •
+            Index: <strong id="paper-student-index" class="text-slate-700"></strong>
+          </p>
+        </div>
+        <div class="text-xs bg-teal-50 text-teal-800 border border-teal-200 px-3 py-2 rounded-xl font-medium">
+          Scroll down to answer all questions (objective &amp; theory), then click <strong>Submit Quiz</strong> at the bottom.
+        </div>
+      </div>
+
+      <div id="questions-container" class="space-y-4 w-full min-w-0"></div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 min-w-0">
+        <div class="text-sm text-slate-600">
+          You have answered <strong id="bottom-answered-count" class="text-slate-900">0</strong> of <strong id="bottom-total-count" class="text-slate-900">50</strong> questions.
+        </div>
+        <button id="bottom-submit-btn" type="button"
+          class="w-full sm:w-auto bg-teal-700 hover:bg-teal-600 text-white font-bold px-8 py-3 rounded-xl shadow transition cursor-pointer">
+          Submit Quiz Answers
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 4: POST-SUBMISSION CONFIRMATION (NO SCORE OR CORRECTIONS UNTIL INSTRUCTOR SENDS RESULTS) -->
+    <section id="submitted-thankyou-view" class="hidden max-w-3xl mx-auto my-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6 w-full min-w-0">
+      <div class="text-center space-y-3">
+        <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-3xl font-bold">
+          ✓
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Thank You Very Much for Participating!</h2>
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed break-words">
+          Your assessment submission for <strong id="ty-course-name" class="text-slate-800">SOFTWARE APPLICATION IN HEALTHCARE</strong> has been received and recorded.
+        </p>
+      </div>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6 text-center space-y-2">
+        <div class="text-xs font-extrabold uppercase tracking-widest text-slate-600">Results &amp; Corrections Status</div>
+        <div class="text-lg sm:text-xl font-bold text-slate-900">Awaiting Instructor Result Release</div>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          Your score and question corrections are not shown on screen right after submitting. Once your instructor, <strong id="ty-instructor-name" class="text-slate-800">BOB NINJA 🥷</strong>, reviews and sends your results, they will be delivered to <strong id="ty-student-email" class="text-teal-800">your Gmail address</strong>.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+        <button id="ty-new-session-btn" type="button"
+          class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-teal-700 hover:bg-teal-600 text-sm sm:text-base font-bold text-white shadow-sm transition cursor-pointer">
+          Return to Start Screen
+        </button>
+      </div>
+
+      <div class="pt-2 text-xs text-slate-400 text-center break-words">
+        Submission Reference: <span id="ty-ref-id" class="font-mono"></span> • Recorded at <span id="ty-time"></span>
+      </div>
+    </section>
+
+    <!-- VIEW 5: INSTRUCTOR / ADMIN DASHBOARD (HIDDEN UNLESS UNLOCKED) -->
+    <section id="instructor-dashboard-view" class="hidden space-y-6 w-full min-w-0">
+      <!-- PIN Lock Modal / Card -->
+      <div id="admin-pin-lock" class="max-w-md mx-auto my-10 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4 w-full min-w-0">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-slate-900">Instructor Access</h2>
+          <button id="exit-admin-lock-btn" type="button" class="text-xs text-slate-500 hover:text-slate-800 cursor-pointer">Close</button>
+        </div>
+        <p class="text-xs text-slate-500">Enter your instructor PIN to manage the quiz portal, timer, register, and student results.</p>
+        <div id="pin-error-msg" class="hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg p-2.5"></div>
+        <form id="admin-pin-form" class="space-y-3">
+          <input id="admin-pin-input" type="password" placeholder="Enter PIN" required
+            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm cursor-pointer">
+            Unlock Dashboard
+          </button>
+        </form>
+      </div>
+
+      <!-- Unlocked Dashboard Body -->
+      <div id="admin-panel-body" class="hidden space-y-6 w-full min-w-0">
+        <div class="bg-slate-900 text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+          <div class="min-w-0">
+            <div class="text-xs uppercase tracking-wider text-teal-300 font-semibold">Private Instructor Control Center</div>
+            <h2 class="text-xl font-bold">Assessment &amp; Results Dashboard</h2>
+            <p class="text-xs text-slate-300 mt-0.5">Instructor: <strong id="dash-instructor-display">BOB NINJA 🥷</strong></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="toggle-portal-btn" type="button"
+              class="px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-emerald-500 text-slate-950">
+              Portal: ON
+            </button>
+            <button id="download-standalone-html-btn" type="button"
+              class="px-4 py-2 rounded-xl text-xs font-semibold bg-teal-600 hover:bg-teal-500 text-white transition cursor-pointer">
+              Download index.html
+            </button>
+            <button id="lock-admin-btn" type="button"
+              class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+              Exit Dashboard
+            </button>
+          </div>
+        </div>
+
+        <!-- Settings: Course, Program, Instructor & 24-Hour Timer -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 min-w-0">
+            <h3 class="font-bold text-slate-900 text-base border-b border-slate-100 pb-2">Program, Course &amp; Instructor Details</h3>
+            <div class="space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Program Name</label>
+                <input id="cfg-program" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Course Title</label>
+                <input id="cfg-course" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Instructor Name</label>
+                <input id="cfg-instructor" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Dashboard PIN</label>
+                <input id="cfg-pin" type="text" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <button id="save-meta-btn" type="button"
+                class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">
+                Save Details
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 min-w-0">
+            <h3 class="font-bold text-slate-900 text-base border-b border-slate-100 pb-2">Quiz Duration (Up to 24 Hours) &amp; Extra Time</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Hours (0 – 24)</label>
+                <input id="cfg-hours" type="number" min="0" max="24" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Minutes (0 – 59)</label>
+                <input id="cfg-minutes" type="number" min="0" max="59" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-preset-mins="30" class="preset-dur-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">30m</button>
+              <button type="button" data-preset-mins="60" class="preset-dur-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">1h</button>
+              <button type="button" data-preset-mins="180" class="preset-dur-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">3h</button>
+              <button type="button" data-preset-mins="720" class="preset-dur-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">12h</button>
+              <button type="button" data-preset-mins="1440" class="preset-dur-btn px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">24h (Max)</button>
+            </div>
+            <button id="apply-duration-btn" type="button"
+              class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">
+              Set Quiz Duration
+            </button>
+
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+              <div class="text-xs font-semibold text-slate-700">Give Extra Time to Active Session:</div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" data-add-mins="1" class="add-time-btn px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold cursor-pointer">+1 Min</button>
+                <button type="button" data-add-mins="5" class="add-time-btn px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold cursor-pointer">+5 Mins</button>
+                <button type="button" data-add-mins="15" class="add-time-btn px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold cursor-pointer">+15 Mins</button>
+                <input id="custom-extra-mins" type="number" min="1" max="1440" placeholder="Custom mins"
+                  class="w-28 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+                <button id="apply-custom-extra-btn" type="button"
+                  class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold cursor-pointer">
+                  Add Time
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- EmailJS Configuration (Send Results Directly) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">EmailJS &amp; Google Result Image Link — Send Results Directly</h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Connect your Gmail (<strong>bobninja7000@gmail.com</strong>) so students receive an email with a button to view &amp; download their official <strong>PNG Result Card Image</strong> (and corrections) in Google/Chrome.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-900 leading-relaxed space-y-1.5">
+            <div class="font-bold">One-time setup (5 minutes):</div>
+            <p class="font-semibold text-rose-800">Important: In EmailJS, paste <code>{{{message_html}}}</code> (triple braces) into your Email Template body so the green score-release card and “VIEW RESULT IMAGE” button render properly.</p>
+            <ol class="list-decimal list-inside space-y-1">
+              <li>Go to <a href="https://www.emailjs.com" target="_blank" rel="noopener noreferrer" class="underline font-semibold">emailjs.com</a> → Create free account</li>
+              <li>Email Services → Add New Service → choose <strong>Gmail</strong> → connect <strong>bobninja7000@gmail.com</strong></li>
+              <li>Email Templates → Create New Template. Set:
+                <ul class="list-disc list-inside ml-4 mt-1">
+                  <li><strong>To Email:</strong> {{to_email}}</li>
+                  <li><strong>From Name:</strong> {{from_name}}</li>
+                  <li><strong>Reply To:</strong> {{reply_to}}</li>
+                  <li><strong>Subject:</strong> {{subject}}</li>
+                  <li><strong>Template Content:</strong> <code>{{{message_html}}}</code></li>
+                </ul>
+              </li>
+              <li>Copy your <strong>Public Key</strong>, <strong>Service ID</strong>, and <strong>Template ID</strong> into the boxes below and click Save.</li>
+            </ol>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Public Key</label>
+              <input id="cfg-emailjs-public" type="text" placeholder="e.g. xxxxxxxx..."
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Service ID</label>
+              <input id="cfg-emailjs-service" type="text" placeholder="e.g. service_xxxxxxx"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Template ID</label>
+              <input id="cfg-emailjs-template" type="text" placeholder="e.g. template_xxxxxxx"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Live GitHub Pages URL</label>
+              <input id="cfg-live-portal-url" type="url" placeholder="https://bobninja7000-him.github.io/HIM-Digital-Academy/"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="save-emailjs-btn" type="button"
+              class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">
+              Save EmailJS Settings
+            </button>
+            <span id="emailjs-status" class="text-xs text-slate-500"></span>
+          </div>
+        </div>
+
+        <!-- Student Submissions, Grading / Viewing & Single-Click Result Dispatch -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="font-bold text-slate-900 text-base">Student Submissions, Grading &amp; PNG Result Image Dispatch</h3>
+              <p class="text-xs text-slate-500">Click <strong>View / Grade</strong> to inspect a student's objective &amp; theory answers and score them, or click <strong>Send Results</strong> to dispatch their result slip &amp; corrections.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg">
+                <span class="font-semibold text-slate-800">Send to Student:</span>
+                <select id="result-release-mode" class="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                  <option value="all" selected>Scores, Results &amp; Corrections</option>
+                  <option value="scores_results">Scores &amp; Results Only</option>
+                  <option value="corrections_only">Corrections Only</option>
+                </select>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg cursor-pointer">
+                <input id="include-corrections-toggle" type="checkbox" checked class="rounded text-teal-600" />
+                Include Missed Corrections on PNG Slip
+              </label>
+              <button id="export-csv-btn" type="button"
+                class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">
+                Export CSV
+              </button>
+              <button id="clear-submissions-btn" type="button"
+                class="px-3.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer">
+                Clear Submissions
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto max-w-full">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 bg-slate-50">
+                  <th class="py-2.5 px-3 font-semibold">Student Name</th>
+                  <th class="py-2.5 px-3 font-semibold">Index No.</th>
+                  <th class="py-2.5 px-3 font-semibold">Gmail</th>
+                  <th class="py-2.5 px-3 font-semibold">Score</th>
+                  <th class="py-2.5 px-3 font-semibold">Status</th>
+                  <th class="py-2.5 px-3 font-semibold text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="submissions-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+
+          <!-- Instructor Student Result & Theory Grading Inspector -->
+          <div id="student-result-inspector-box" class="hidden bg-slate-50 border-2 border-teal-200 rounded-xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-teal-100 pb-3">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-teal-800">Student Submission Inspector &amp; Theory Score Editor</div>
+                <h4 id="inspector-student-title" class="text-base sm:text-lg font-extrabold text-slate-900"></h4>
+                <p id="inspector-student-meta" class="text-xs text-slate-600"></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="text-xs font-bold text-slate-700">Score:</label>
+                <input id="inspector-score-input" type="number" min="0"
+                  class="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-bold text-slate-900" />
+                <span id="inspector-total-label" class="text-sm font-bold text-slate-700">/ 50</span>
+                <button id="inspector-save-score-btn" type="button"
+                  class="px-3.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold cursor-pointer">
+                  Save Score
+                </button>
+                <button id="inspector-close-btn" type="button"
+                  class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer">
+                  Close
+                </button>
+              </div>
+            </div>
+            <div id="inspector-answers-list" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Formatted PNG Result Card Preview & Dispatch Box -->
+          <div id="result-dispatch-box" class="hidden bg-slate-900 text-slate-100 rounded-xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-bold text-teal-300 uppercase tracking-wider break-all">
+                Generated PNG Result Slip — <span id="dispatch-target-email"></span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="send-via-emailjs-btn" type="button"
+                  class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold cursor-pointer hidden">
+                  🚀 Send Now via EmailJS
+                </button>
+                <button id="download-admin-png-btn" type="button"
+                  class="px-3.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold cursor-pointer">
+                  ⬇ Download PNG Slip
+                </button>
+                <button id="copy-result-link-btn" type="button"
+                  class="px-3.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-bold cursor-pointer">
+                  Copy Google Image Link
+                </button>
+                <a id="mailto-result-link" href="#" target="_blank" rel="noopener noreferrer"
+                  class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 text-xs font-bold">
+                  Open in Gmail / Mail
+                </a>
+              </div>
+            </div>
+            <div id="emailjs-send-feedback" class="hidden text-xs rounded-lg p-2.5"></div>
+            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex justify-center">
+              <img id="admin-result-png-preview" alt="Generated Student Score Card PNG"
+                class="max-w-full max-h-[460px] h-auto rounded-lg shadow-lg bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Class Register Auto-Fill & Question Bank Manager -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3 min-w-0">
+            <h3 class="font-bold text-slate-900 text-base">Class Register (Auto-Fill Name by Index Number)</h3>
+            <p class="text-xs text-slate-500">One entry per line as <code class="bg-slate-100 px-1 rounded">INDEX_NUMBER, FULL_NAME</code> (e.g., <code class="bg-slate-100 px-1 rounded">HIM/0001/26, BOB NINJA 🥷</code>).</p>
+            <textarea id="register-textarea" rows="5"
+              class="w-full rounded-xl border border-slate-300 p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+            <button id="save-register-btn" type="button"
+              class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">
+              Save Register
+            </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-slate-900 text-base">Question Bank (<span id="qbank-count">50</span> Questions Loaded • Min 50)</h3>
+              <button id="reset-default-q-btn" type="button"
+                class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg cursor-pointer">
+                Reset 50 Default (Obj + Theory)
+              </button>
+            </div>
+
+            <!-- MASS QUESTION PASTE BOX (SUPPORTS OBJECTIVE A-D AND THEORY QUESTIONS) -->
+            <div class="bg-teal-50/70 border border-teal-200 rounded-xl p-3.5 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-teal-900 uppercase tracking-wide">Mass Paste Questions (Objective &amp; Theory)</span>
+                <div class="flex items-center gap-1.5">
+                  <button id="load-sample-biochem-btn" type="button"
+                    class="text-[11px] font-semibold bg-white hover:bg-teal-100 text-slate-700 border border-slate-300 px-2.5 py-1 rounded-lg cursor-pointer">
+                    Load Sample
+                  </button>
+                  <button id="copy-ai-prompt-btn" type="button"
+                    class="text-[11px] font-semibold bg-white hover:bg-teal-100 text-teal-800 border border-teal-300 px-2.5 py-1 rounded-lg cursor-pointer">
+                    Copy Format Guide
+                  </button>
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                Paste numbered questions with options <strong>A–D</strong> for objective items, or write <strong>Theory:</strong> / omit A–D options for written theory answers. Minimum question bank size is kept at <strong>50 questions</strong>.
+              </p>
+              <textarea id="mass-questions-textarea" rows="7"
+                placeholder="1. What is a computer?&#10;A. An electronic device operating under stored instructions&#10;B. A mechanical typewriter&#10;C. A wireless router&#10;D. A printed manual&#10;Answer: A&#10;&#10;2. Theory: Explain two benefits of Electronic Health Records (EHRs) in a district hospital.&#10;Guide Answer: Faster access to patient history and reduced prescription errors."
+                class="w-full rounded-xl border border-slate-300 bg-white p-3 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+              <div id="mass-paste-feedback" class="hidden text-xs rounded-lg p-2.5"></div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="mass-replace-btn" type="button"
+                  class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold px-3.5 py-2 rounded-lg cursor-pointer">
+                  Replace All Questions with Pasted
+                </button>
+                <button id="mass-append-btn" type="button"
+                  class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-3.5 py-2 rounded-lg cursor-pointer">
+                  + Append to Existing
+                </button>
+              </div>
+            </div>
+
+            <!-- SINGLE QUESTION ADD (OBJECTIVE OR THEORY) -->
+            <details class="border border-slate-200 rounded-xl p-3">
+              <summary class="text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                Add Single Objective or Theory Question Manually
+              </summary>
+              <div class="space-y-2 pt-3">
+                <div class="flex items-center gap-2">
+                  <label class="text-xs font-semibold text-slate-600">Type:</label>
+                  <select id="new-q-type" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
+                    <option value="objective">Objective (A–D)</option>
+                    <option value="theory">Theory (Written Answer)</option>
+                  </select>
+                </div>
+                <input id="new-q-text" type="text" placeholder="Question prompt..."
+                  class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs" />
+                <div id="new-q-obj-fields" class="space-y-2">
+                  <div class="grid grid-cols-2 gap-2">
+                    <input id="new-q-opt0" type="text" placeholder="Option A" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+                    <input id="new-q-opt1" type="text" placeholder="Option B" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+                    <input id="new-q-opt2" type="text" placeholder="Option C" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+                    <input id="new-q-opt3" type="text" placeholder="Option D" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <select id="new-q-ans" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
+                      <option value="0">Correct: Option A</option>
+                      <option value="1">Correct: Option B</option>
+                      <option value="2">Correct: Option C</option>
+                      <option value="3">Correct: Option D</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="new-q-theory-fields" class="hidden">
+                  <input id="new-q-model-ans" type="text" placeholder="Model / marking guide answer (shown in corrections)..."
+                    class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs" />
+                </div>
+                <div class="flex justify-end">
+                  <button id="add-question-btn" type="button"
+                    class="bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg cursor-pointer">
+                    + Add Question
+                  </button>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // MINIMUM 50 QUESTIONS BANK (OBJECTIVE + THEORY)
+    // =========================================================================
+    const MIN_QUESTIONS_REQUIRED = 50;
+
+    const TOPICS = [
+      "Introducing Today's Technologies",
+      "Computers and Mobile Devices",
+      "Input and Output Devices",
+      "Healthcare Theory & Applications"
+    ];
+
+    const BASE_QUESTIONS = [
+      // Objective Questions (1 - 40)
+      { type: "objective", t: 0, q: "What is a computer?", o: ["An electronic device operating under instructions stored in its own memory", "A mechanical typewriter used only for printing", "A wireless router that connects only smartphones", "A printed manual for software users"], a: 0 },
+      { type: "objective", t: 0, q: "In basic computing, raw facts and figures entered into a computer are called:", o: ["Data", "Information", "Hardware", "Firmware"], a: 0 },
+      { type: "objective", t: 0, q: "Processed data that is organized, meaningful, and useful is called:", o: ["Information", "Raw input", "Voltage", "Binary waste"], a: 0 },
+      { type: "objective", t: 0, q: "What is digital literacy?", o: ["Having current knowledge and understanding of computers, mobile devices, and the web", "Knowing how to repair television antennas", "Typing only with two fingers", "Avoiding all online services"], a: 0 },
+      { type: "objective", t: 0, q: "Which of the following is a personal computer designed to be used by one person at a time?", o: ["Desktop or laptop PC", "Mainframe server", "Supercomputer", "Traffic light controller"], a: 0 },
+      { type: "objective", t: 0, q: "Which device is a thin, lightweight mobile computer that primarily uses a touch screen?", o: ["Tablet", "Tower desktop", "Rack server", "Flatbed scanner"], a: 0 },
+      { type: "objective", t: 0, q: "What is the main role of a server on a network?", o: ["Provide services, resources, or data to other computers and devices", "Print physical photographs at home", "Replace all human staff in an office", "Measure room temperature"], a: 0 },
+      { type: "objective", t: 0, q: "Which mobile device is an Internet-capable phone that also runs apps like a calendar and browser?", o: ["Smartphone", "Dot-matrix printer", "Surge protector", "Optical mouse"], a: 0 },
+      { type: "objective", t: 0, q: "A device used primarily for reading e-books and digital publications is an:", o: ["E-book reader", "Barcode scanner", "UPS battery", "Webcam"], a: 0 },
+      { type: "objective", t: 0, q: "A smartwatch or fitness band worn on the body is an example of a:", o: ["Wearable device", "Mainframe", "Plotter", "Desktop tower"], a: 0 },
+      { type: "objective", t: 0, q: "What is the difference between the Internet and the World Wide Web?", o: ["The Internet is a global network of networks; the web is a collection of linked webpages accessed over it", "They are completely unrelated to computers", "The web is a physical cable under the ocean", "The Internet only works on tablets"], a: 0 },
+      { type: "objective", t: 0, q: "A collection of related webpages is called a:", o: ["Website", "Hard drive", "Keyboard", "Microphone"], a: 0 },
+      { type: "objective", t: 0, q: "A computer that stores and delivers requested webpages to a browser is a:", o: ["Web server", "Photo kiosk", "Touchpad", "Stylus"], a: 0 },
+      { type: "objective", t: 0, q: "Software that enables users with an Internet connection to access and view webpages is a:", o: ["Browser", "Printer", "Scanner", "Speaker"], a: 0 },
+      { type: "objective", t: 0, q: "Software that helps users find websites, webpages, images, and information on a topic is a:", o: ["Search engine", "Power strip", "Flash drive", "Monitor stand"], a: 0 },
+      { type: "objective", t: 0, q: "An online platform where members share interests, ideas, messages, and media is an:", o: ["Online social network", "Operating system", "Surge suppressor", "Ink cartridge"], a: 0 },
+      { type: "objective", t: 0, q: "What is software (or a program)?", o: ["Instructions that tell the computer what tasks to perform and how to perform them", "The metal case of a desktop computer", "A plastic power cord", "A paper document"], a: 0 },
+      { type: "objective", t: 0, q: "Which category of software controls hardware and coordinates system operations?", o: ["System software (including the operating system)", "Photo editing app", "Web browser", "Music player"], a: 0 },
+      { type: "objective", t: 0, q: "Programs designed to help users perform specific tasks like writing or browsing are:", o: ["Applications", "Power cables", "Motherboard screws", "Cooling fans"], a: 0 },
+      { type: "objective", t: 0, q: "Setting up a program to work with a computer or device is called:", o: ["Installing a program", "Unplugging a monitor", "Formatting a receipt", "Printing a draft"], a: 0 },
+      { type: "objective", t: 1, q: "A laptop (also called a notebook computer) typically has:", o: ["A screen in its lid and a keyboard in its base", "No display and no keyboard", "Only a touch screen with no hinge", "A room full of cooling racks"], a: 0 },
+      { type: "objective", t: 1, q: "A tablet computer that attaches to a stand or keyboard cover is commonly called a:", o: ["Slate tablet", "Mainframe", "Plotter", "Barcode reader"], a: 0 },
+      { type: "objective", t: 1, q: "A tablet design that can convert between a laptop and a tablet is a:", o: ["Convertible tablet", "Dot-matrix printer", "Surge strip", "Trackball"], a: 0 },
+      { type: "objective", t: 1, q: "A computer small enough to fit comfortably in one hand is a:", o: ["Handheld computer", "Desktop tower", "Server rack", "Supercomputer"], a: 0 },
+      { type: "objective", t: 1, q: "An all-in-one computer combines the monitor and system components into:", o: ["A single unit rather than a separate tower and monitor", "Three separate rooms", "Only a printer and scanner", "A handheld game pad"], a: 0 },
+      { type: "objective", t: 1, q: "What is virtualization in computing?", o: ["Sharing or pooling computing resources, such as running virtual servers on a physical server", "Deleting all files from a hard drive", "Using only wireless mice", "Printing documents in color"], a: 0 },
+      { type: "objective", t: 1, q: "Cloud computing provides resources and services accessed via the:", o: ["Internet", "Local floppy disk only", "Paper ledger", "Typewriter ribbon"], a: 0 },
+      { type: "objective", t: 1, q: "An embedded computer is a special-purpose computer built inside:", o: ["A larger product such as an appliance, medical/office machine, or car", "A separate cloud data center", "A blank sheet of paper", "A mouse pad"], a: 0 },
+      { type: "objective", t: 1, q: "Which device helps protect hardware against electrical power surges (overvoltage)?", o: ["Surge protector (surge suppressor)", "Touchpad", "Webcam", "Barcode scanner"], a: 0 },
+      { type: "objective", t: 1, q: "Which device has surge protection and battery backup to keep power on during a power outage?", o: ["Uninterruptible power supply (UPS)", "Optical mouse", "Stylus pen", "E-book reader"], a: 0 },
+      { type: "objective", t: 2, q: "Input is any data and instructions entered into the:", o: ["Memory of a computer", "Printer output tray", "Power outlet", "Paper waste bin"], a: 0 },
+      { type: "objective", t: 2, q: "An ergonomic keyboard is designed to help reduce:", o: ["Repetitive strain injuries of the wrist and hand", "Monitor brightness", "Hard drive capacity", "Internet speed"], a: 0 },
+      { type: "objective", t: 2, q: "A small, flat, rectangular pointing device sensitive to pressure and motion (common on laptops) is a:", o: ["Touchpad", "Plotter", "Subwoofer", "Data projector"], a: 0 },
+      { type: "objective", t: 2, q: "A touch screen is a:", o: ["Touch-sensitive display", "Paper document", "Power adapter", "Memory card"], a: 0 },
+      { type: "objective", t: 2, q: "A scanner is a light-sensing input device that reads printed text and graphics and translates them into:", o: ["Digital form a computer can process", "Physical ink ribbons", "Electrical power", "Audio speakers"], a: 0 },
+      { type: "objective", t: 2, q: "A bar code reader uses laser beams or light to read:", o: ["Bar codes", "Spoken words", "3-D blueprints", "Headphone signals"], a: 0 },
+      { type: "objective", t: 2, q: "RFID uses radio signals to communicate with a tag placed in or attached to an:", o: ["Object", "Paper notebook", "Monitor glass", "Keyboard key"], a: 0 },
+      { type: "objective", t: 2, q: "Output is data that has been processed into a:", o: ["Useful form (such as text, graphics, audio, or video)", "Raw unorganized list", "Power outage", "Storage error"], a: 0 },
+      { type: "objective", t: 2, q: "A 3-D printer uses additive manufacturing to create an object by:", o: ["Adding material one horizontal layer at a time", "Shaving wood with a blade", "Scanning old photos", "Playing audio files"], a: 0 },
+      { type: "objective", t: 2, q: "A data projector projects screen text and images onto a larger screen so an audience can:", o: ["See the image clearly", "Print physical copies", "Scan barcodes", "Store cloud files"], a: 0 },
+
+      // Theory Questions (41 - 50)
+      { type: "theory", t: 3, q: "Explain the difference between data and information in Health Information Management (HIM).", modelAnswer: "Data consists of raw unorganized facts (such as vital signs or patient IDs), while information is processed, organized data that is meaningful and useful for clinical and administrative decisions." },
+      { type: "theory", t: 3, q: "Describe two practical benefits of using software applications in healthcare facilities.", modelAnswer: "Improves accuracy and speed of patient record retrieval, supports billing and inventory tracking, and enhances coordination across care teams." },
+      { type: "theory", t: 3, q: "Why are patient privacy and data security critical when storing health records electronically?", modelAnswer: "Health records contain sensitive personal and medical data; protecting them prevents unauthorized disclosure, identity theft, or tampering and maintains patient trust." },
+      { type: "theory", t: 3, q: "Distinguish between system software and application software with one healthcare example of each.", modelAnswer: "System software (such as an operating system) manages hardware and system resources, whereas application software (such as an EHR or spreadsheet app) performs specific user tasks." },
+      { type: "theory", t: 3, q: "How does a Uninterruptible Power Supply (UPS) support hospital computer operations during power fluctuations?", modelAnswer: "A UPS filters electrical surges and provides battery backup power so computers stay running long enough to save work or switch to backup generators without data loss." },
+      { type: "theory", t: 3, q: "Explain how barcode scanners and RFID tags can improve patient safety and supply tracking.", modelAnswer: "Barcode scanners and RFID tags help verify medication or specimen identities and track medical supplies accurately, reducing human transcription and dispensing errors." },
+      { type: "theory", t: 3, q: "What is ergonomics, and why is an ergonomic workstation important for staff who use computers daily?", modelAnswer: "Ergonomics designs equipment and workspaces to fit human posture and movement safely, reducing eye strain and repetitive strain injuries." },
+      { type: "theory", t: 3, q: "Briefly explain how cloud computing is useful for healthcare organizations.", modelAnswer: "Cloud computing allows authorized users to access shared software and backed-up data securely over the network without maintaining all heavy hardware locally." },
+      { type: "theory", t: 3, q: "What is the role of a server in a hospital local area network (LAN)?", modelAnswer: "A server hosts shared databases, applications, and files and responds to requests from client computers across hospital departments." },
+      { type: "theory", t: 3, q: "State two ways health workers can practice green computing in daily office routines.", modelAnswer: "Enabling power-saving sleep modes on monitors/computers, reducing unnecessary printing, and properly recycling e-waste." }
+    ];
+
+    function buildMinimum50Questions() {
+      const list = [];
+      for (let i = 0; i < Math.max(MIN_QUESTIONS_REQUIRED, BASE_QUESTIONS.length); i++) {
+        const base = BASE_QUESTIONS[i % BASE_QUESTIONS.length];
+        if (base.type === "theory") {
+          list.push({
+            id: i + 1,
+            type: "theory",
+            topic: TOPICS[base.t] || TOPICS[3],
+            question: base.q,
+            options: [],
+            answer: null,
+            modelAnswer: base.modelAnswer || "Instructor grading guide answer."
+          });
+        } else {
+          list.push({
+            id: i + 1,
+            type: "objective",
+            topic: TOPICS[base.t] || TOPICS[0],
+            question: base.q,
+            options: [...base.o],
+            answer: base.a,
+            modelAnswer: ""
+          });
+        }
+      }
+      return list;
+    }
+
+    function ensureMinimumQuestions(qList) {
+      const normalized = Array.isArray(qList) ? qList.map((item, idx) => {
+        const isTheory = item.type === "theory" || !Array.isArray(item.options) || item.options.length < 2;
+        if (isTheory) {
+          return {
+            id: idx + 1,
+            type: "theory",
+            topic: item.topic || TOPICS[3],
+            question: item.question || "",
+            options: [],
+            answer: null,
+            modelAnswer: item.modelAnswer || "Instructor grading guide answer."
+          };
+        }
+        return {
+          id: idx + 1,
+          type: "objective",
+          topic: item.topic || TOPICS[0],
+          question: item.question || "",
+          options: item.options.slice(0, 4),
+          answer: typeof item.answer === "number" ? item.answer : 0,
+          modelAnswer: ""
+        };
+      }) : [];
+
+      if (normalized.length >= MIN_QUESTIONS_REQUIRED) {
+        return normalized;
+      }
+
+      const fallback = buildMinimum50Questions();
+      while (normalized.length < MIN_QUESTIONS_REQUIRED) {
+        const template = fallback[normalized.length % fallback.length];
+        normalized.push({
+          ...template,
+          id: normalized.length + 1
+        });
+      }
+      return normalized;
+    }
+
+    function cloneConfig(obj) {
+      if (typeof structuredClone === "function") {
+        return structuredClone(obj);
+      }
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    // =========================================================================
+    // STATE & PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = "him_sah_quiz_state_v3";
+    const memoryStorageFallback = {};
+
+    function safeStorageGet(key) {
+      try {
+        if (window.localStorage) {
+          return window.localStorage.getItem(key);
+        }
+      } catch (e) {}
+      return Object.prototype.hasOwnProperty.call(memoryStorageFallback, key)
+        ? memoryStorageFallback[key]
+        : null;
+    }
+
+    function safeStorageSet(key, value) {
+      memoryStorageFallback[key] = value;
+      try {
+        if (window.localStorage) {
+          window.localStorage.setItem(key, value);
+        }
+      } catch (e) {}
+    }
+
+    const defaultConfig = {
+      portalActive: true,
+      program: "HIM",
+      course: "SOFTWARE APPLICATION IN HEALTHCARE",
+      instructor: "BOB NINJA 🥷",
+      pin: "HIM2026",
+      durationSeconds: 3600,
+      registerText: "HIM/0001/26, BOB NINJA 🥷\nHIM/0002/26, Ama Mensah\nHIM/0003/26, Kwame Boateng",
+      questions: buildMinimum50Questions(),
+      submissions: [],
+      livePortalUrl: "https://bobninja7000-him.github.io/HIM-Digital-Academy/",
+      emailjs: {
+        publicKey: "",
+        serviceId: "",
+        templateId: ""
+      }
+    };
+
+    function loadAppState() {
+      try {
+        const raw = safeStorageGet(STORAGE_KEY);
+        if (!raw) return cloneConfig(defaultConfig);
+        const parsed = JSON.parse(raw);
+        return {
+          ...cloneConfig(defaultConfig),
+          ...parsed,
+          questions: ensureMinimumQuestions(parsed.questions),
+          submissions: Array.isArray(parsed.submissions) ? parsed.submissions : [],
+          livePortalUrl: parsed.livePortalUrl || defaultConfig.livePortalUrl,
+          emailjs: {
+            publicKey: (parsed.emailjs && parsed.emailjs.publicKey) || "",
+            serviceId: (parsed.emailjs && parsed.emailjs.serviceId) || "",
+            templateId: (parsed.emailjs && parsed.emailjs.templateId) || ""
+          }
+        };
+      } catch (e) {
+        return cloneConfig(defaultConfig);
+      }
+    }
+
+    function saveAppState() {
+      try {
+        safeStorageSet(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    let appState = loadAppState();
+    let activeSession = null;
+    let adminUnlocked = false;
+    let badgeTapCount = 0;
+    let badgeTapTimer = null;
+    let currentDispatchRecord = null;
+    let currentInspectedIndex = null;
+    let currentGeneratedPngDataUrl = "";
+    let currentGeneratedResultUrl = "";
+    let studentViewPngDataUrl = "";
+    let studentViewFileName = "HIM-Result-Slip.png";
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const hrs = Math.floor(s / 3600);
+      const mins = Math.floor((s % 3600) / 60);
+      const rem = s % 60;
+      return [hrs, mins, rem].map((n) => String(n).padStart(2, "0")).join(":");
+    }
+
+    function isValidGmailAddress(emailStr) {
+      const cleaned = String(emailStr || "").trim().toLowerCase();
+      return /^[a-z0-9.+_-]+@gmail\.com$/i.test(cleaned);
+    }
+
+    function parseRegisterMap() {
+      const map = new Map();
+      (appState.registerText || "").split(/\r?\n/).forEach((line) => {
+        const parts = line.split(",");
+        if (parts.length >= 2) {
+          const idx = parts[0].trim().toUpperCase();
+          const nm = parts.slice(1).join(",").trim();
+          if (idx && nm) map.set(idx, nm);
+        }
+      });
+      return map;
+    }
+
+    // =========================================================================
+    // COMPACT RESULT PAYLOAD (SHORT URL FOR GOOGLE / CHROME)
+    // =========================================================================
+    function encodeResultPayload(payloadObj) {
+      const compact = {
+        p: String(payloadObj.program || "HIM"),
+        c: String(payloadObj.course || ""),
+        i: String(payloadObj.instructor || ""),
+        r: String(payloadObj.id || ""),
+        n: String(payloadObj.name || ""),
+        x: String(payloadObj.indexNo || ""),
+        s: Number(payloadObj.score ?? 0),
+        t: Number(payloadObj.total ?? 0),
+        d: String(payloadObj.submittedAt || ""),
+        m: String(payloadObj.releaseMode || "all")
+      };
+      const jsonStr = JSON.stringify(compact);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeResultPayload(encodedStr) {
+      let b64 = encodedStr.replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4) b64 += "=";
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      const jsonStr = new TextDecoder().decode(bytes);
+      const raw = JSON.parse(jsonStr);
+
+      if (raw && typeof raw.n === "string" && raw.s !== undefined) {
+        const mode = raw.m || "all";
+        return {
+          program: raw.p || appState.program,
+          course: raw.c || appState.course,
+          instructor: raw.i || appState.instructor,
+          id: raw.r || "—",
+          name: raw.n,
+          indexNo: raw.x || "—",
+          score: Number(raw.s) || 0,
+          total: Number(raw.t) || 0,
+          submittedAt: raw.d || "—",
+          releaseMode: mode,
+          includeCorrections: mode === "all" || mode === "corrections_only",
+          missedItems: []
+        };
+      }
+      return raw;
+    }
+
+    function getBasePortalUrl() {
+      const loc = window.location.href.split("?")[0].split("#")[0];
+      const isHostedPage = /^https?:\/\//i.test(loc) &&
+        !loc.includes("googleusercontent") &&
+        !loc.includes("userusercontent") &&
+        !loc.includes("web-code-canvas");
+      if (isHostedPage) {
+        return loc;
+      }
+      const configured = (appState.livePortalUrl || "").trim();
+      if (configured && /^https?:\/\//i.test(configured)) {
+        return configured.split("?")[0].split("#")[0];
+      }
+      return loc || "index.html";
+    }
+
+    // =========================================================================
+    // HIGH-RESOLUTION PNG RESULT SLIP GENERATOR (HTML5 CANVAS)
+    // =========================================================================
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let current = "";
+      for (const word of words) {
+        const test = current ? current + " " + word : word;
+        if (ctx.measureText(test).width <= maxWidth) {
+          current = test;
+        } else {
+          if (current) lines.push(current);
+          current = word;
+        }
+      }
+      if (current) lines.push(current);
+      return lines.length ? lines : [""];
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function renderResultCardPng(data) {
+      const W = 1200;
+      const PAD = 60;
+      const INNER_W = W - PAD * 2;
+      const measureCanvas = document.createElement("canvas");
+      const mCtx = measureCanvas.getContext("2d");
+
+      const missed = Array.isArray(data.missedItems) ? data.missedItems : [];
+      const includeCorr = data.includeCorrections !== false && missed.length > 0;
+      const maxDisplayedMissed = 50;
+      const shownMissed = includeCorr ? missed.slice(0, maxDisplayedMissed) : [];
+
+      let reviewHeight = 0;
+      const preparedMissed = [];
+      if (includeCorr) {
+        reviewHeight = 82;
+        shownMissed.forEach((m) => {
+          mCtx.font = "bold 24px Inter, Arial, sans-serif";
+          const qLines = wrapCanvasLines(mCtx, `Q${m.number}: ${m.question}`, INNER_W - 56);
+          mCtx.font = "21px Inter, Arial, sans-serif";
+          const cLines = wrapCanvasLines(mCtx, `Your Answer: ${m.chosenText}`, INNER_W - 56);
+          const rLines = wrapCanvasLines(mCtx, `Correct / Guide Answer: ${m.correctText}`, INNER_W - 56);
+          const boxH = 34 + qLines.length * 32 + cLines.length * 29 + rLines.length * 29 + 28;
+          preparedMissed.push({ qLines, cLines, rLines, boxH });
+          reviewHeight += boxH + 18;
+        });
+        if (missed.length > maxDisplayedMissed) {
+          reviewHeight += 48;
+        }
+      } else {
+        reviewHeight = 76;
+      }
+
+      const H = 680 + reviewHeight + 125;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#eef6df";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, W, 164);
+
+      drawRoundedRect(ctx, PAD, 38, 84, 84, 18);
+      ctx.fillStyle = "#0d9488";
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 28px Inter, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(String(data.program || "HIM"), PAD + 42, 90);
+      ctx.textAlign = "left";
+
+      ctx.fillStyle = "#5eead4";
+      ctx.font = "700 15px Inter, Arial, sans-serif";
+      ctx.fillText("UNIVERSITY FOR DEVELOPMENT STUDIES • SCHOOL OF PUBLIC HEALTH • DEPT. OF EBDC", PAD + 104, 62);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 26px Inter, Arial, sans-serif";
+      ctx.fillText(String(data.course || "SOFTWARE APPLICATION IN HEALTHCARE"), PAD + 104, 98);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "600 18px Inter, Arial, sans-serif";
+      ctx.fillText(`Official Assessment Result Slip • Instructor: ${data.instructor || "BOB NINJA"}`, PAD + 104, 128);
+
+      const cardY = 196;
+      const cardH = H - cardY - 40;
+      drawRoundedRect(ctx, 36, cardY, W - 72, cardH, 24);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "800 28px Inter, Arial, sans-serif";
+      ctx.fillText("Official Score", PAD + 14, cardY + 58);
+
+      const scoreNum = Number(data.score) || 0;
+      const totalNum = Number(data.total) || 0;
+      const pct = totalNum > 0 ? ((scoreNum / totalNum) * 100).toFixed(1) : "0.0";
+      const passed = Number(pct) >= 50;
+
+      drawRoundedRect(ctx, PAD + 14, cardY + 78, INNER_W - 28, 152, 18);
+      ctx.fillStyle = passed ? "#f0fdf4" : "#fef2f2";
+      ctx.fill();
+      ctx.strokeStyle = passed ? "#86efac" : "#fecaca";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = passed ? "#15803d" : "#b91c1c";
+      ctx.font = "800 68px Inter, Arial, sans-serif";
+      ctx.fillText(`${scoreNum}/${totalNum}`, PAD + 44, cardY + 162);
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "700 23px Inter, Arial, sans-serif";
+      ctx.fillText(`Percentage Score: ${pct}%`, PAD + 44, cardY + 204);
+
+      const badgeW = 220;
+      const badgeX = W - PAD - badgeW - 38;
+      drawRoundedRect(ctx, badgeX, cardY + 124, badgeW, 62, 31);
+      ctx.fillStyle = passed ? "#16a34a" : "#dc2626";
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 22px Inter, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(passed ? "VERIFIED PASS" : "REVIEW NEEDED", badgeX + badgeW / 2, cardY + 163);
+      ctx.textAlign = "left";
+
+      const metaY = cardY + 258;
+      drawRoundedRect(ctx, PAD + 14, metaY, INNER_W - 28, 158, 16);
+      ctx.fillStyle = "#f8fafc";
+      ctx.fill();
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      const col1X = PAD + 38;
+      const col2X = W / 2 + 24;
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "700 14px Inter, Arial, sans-serif";
+      ctx.fillText("STUDENT FULL NAME", col1X, metaY + 36);
+      ctx.fillText("INDEX / STUDENT ID", col2X, metaY + 36);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "800 23px Inter, Arial, sans-serif";
+      ctx.fillText(String(data.name || "—"), col1X, metaY + 66);
+      ctx.fillText(String(data.indexNo || "—"), col2X, metaY + 66);
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "700 14px Inter, Arial, sans-serif";
+      ctx.fillText("SUBMISSION REFERENCE", col1X, metaY + 108);
+      ctx.fillText("DATE & TIME RECORDED", col2X, metaY + 108);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "700 20px Inter, Arial, sans-serif";
+      ctx.fillText(String(data.id || "—"), col1X, metaY + 138);
+      ctx.fillText(String(data.submittedAt || "—"), col2X, metaY + 138);
+
+      let curY = metaY + 190;
+      if (includeCorr) {
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "800 26px Inter, Arial, sans-serif";
+        ctx.fillText(`Corrections — Questions Reviewed (${missed.length}):`, PAD + 14, curY + 30);
+        curY += 54;
+
+        preparedMissed.forEach((item) => {
+          drawRoundedRect(ctx, PAD + 14, curY, INNER_W - 28, item.boxH, 14);
+          ctx.fillStyle = "#f8fafc";
+          ctx.fill();
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          let ty = curY + 34;
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "bold 24px Inter, Arial, sans-serif";
+          item.qLines.forEach((ln) => {
+            ctx.fillText(ln, PAD + 36, ty);
+            ty += 32;
+          });
+
+          ctx.fillStyle = "#b91c1c";
+          ctx.font = "700 21px Inter, Arial, sans-serif";
+          item.cLines.forEach((ln) => {
+            ctx.fillText(ln, PAD + 36, ty);
+            ty += 29;
+          });
+
+          ctx.fillStyle = "#15803d";
+          ctx.font = "700 21px Inter, Arial, sans-serif";
+          item.rLines.forEach((ln) => {
+            ctx.fillText(ln, PAD + 36, ty);
+            ty += 29;
+          });
+
+          curY += item.boxH + 18;
+        });
+
+        if (missed.length > maxDisplayedMissed) {
+          ctx.fillStyle = "#475569";
+          ctx.font = "italic 20px Inter, Arial, sans-serif";
+          ctx.fillText(`+ ${missed.length - maxDisplayedMissed} additional item(s) recorded.`, PAD + 18, curY + 26);
+          curY += 46;
+        }
+      } else {
+        ctx.fillStyle = "#334155";
+        ctx.font = "600 20px Inter, Arial, sans-serif";
+        ctx.fillText(`Score Summary: ${scoreNum}/${totalNum} (${pct}%) — Verified Official Result`, PAD + 14, curY + 30);
+        curY += 60;
+      }
+
+      const footY = H - 96;
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(PAD + 14, footY - 18);
+      ctx.lineTo(W - PAD - 14, footY - 18);
+      ctx.stroke();
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "700 19px Inter, Arial, sans-serif";
+      ctx.fillText(`Issued by: ${data.instructor || "BOB NINJA"} • bobninja7000@gmail.com`, PAD + 14, footY + 14);
+
+      ctx.fillStyle = "#0d9488";
+      ctx.font = "800 17px Inter, Arial, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("OFFICIAL DIGITAL RESULT SLIP", W - PAD - 14, footY + 14);
+      ctx.textAlign = "left";
+
+      return canvas.toDataURL("image/png");
+    }
+
+    // =========================================================================
+    // HEADER & VIEW ROUTING
+    // =========================================================================
+    function syncHeaderAndLabels() {
+      document.title = `${appState.course} — ${appState.program} Portal`;
+      $("header-course-title").textContent = appState.course;
+      $("header-program-name").textContent = appState.program;
+      $("header-instructor-name").textContent = appState.instructor;
+
+      $("closed-program-label").textContent = appState.program;
+      $("closed-course-label").textContent = appState.course;
+      $("closed-instructor-label").textContent = appState.instructor;
+
+      $("gate-course-heading").textContent = appState.course;
+      const totalQ = appState.questions.length;
+      if ($("gate-q-count-inline")) $("gate-q-count-inline").textContent = totalQ;
+      if ($("gate-rule-q-count")) $("gate-rule-q-count").textContent = totalQ;
+      if ($("gate-btn-q-count")) $("gate-btn-q-count").textContent = totalQ;
+      $("paper-course-title").textContent = appState.course;
+      $("ty-course-name").textContent = appState.course;
+      $("ty-instructor-name").textContent = appState.instructor;
+      $("dash-instructor-display").textContent = appState.instructor;
+
+      const dot = $("status-dot");
+      const txt = $("status-text");
+      if (appState.portalActive) {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
+        txt.textContent = "Portal Active";
+      } else {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
+        txt.textContent = "Portal Paused";
+      }
+    }
+
+    function showOnlyView(viewId) {
+      [
+        "student-result-image-view",
+        "portal-closed-view",
+        "registration-gate-view",
+        "exam-paper-view",
+        "submitted-thankyou-view",
+        "instructor-dashboard-view"
+      ].forEach((id) => $(id).classList.add("hidden"));
+      $(viewId).classList.remove("hidden");
+
+      if (viewId === "exam-paper-view" && activeSession) {
+        $("sticky-exam-bar").classList.remove("hidden");
+      } else {
+        $("sticky-exam-bar").classList.add("hidden");
+      }
+    }
+
+    function refreshStudentFacingView() {
+      syncHeaderAndLabels();
+      if (activeSession) {
+        showOnlyView("exam-paper-view");
+        return;
+      }
+      if (!appState.portalActive) {
+        showOnlyView("portal-closed-view");
+      } else {
+        showOnlyView("registration-gate-view");
+      }
+    }
+
+    function populateCorrectionListContainer(containerEl, missedItems) {
+      containerEl.innerHTML = "";
+      const list = Array.isArray(missedItems) ? missedItems : [];
+      if (list.length === 0) {
+        const div = document.createElement("div");
+        div.className = "p-6 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-emerald-900 text-xl sm:text-2xl font-extrabold";
+        div.textContent = "✓ No corrections needed — every question was answered accurately.";
+        containerEl.appendChild(div);
+        return;
+      }
+
+      list.forEach((m) => {
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl border-2 border-slate-200 p-6 sm:p-7 space-y-3 shadow-sm";
+
+        const qEl = document.createElement("div");
+        qEl.className = "text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug break-words";
+        qEl.textContent = `Q${m.number}: ${m.question}`;
+
+        const chosenEl = document.createElement("div");
+        chosenEl.className = "text-lg sm:text-xl font-bold text-rose-700 leading-relaxed break-words";
+        chosenEl.textContent = `Your Answer: ${m.chosenText}`;
+
+        const correctEl = document.createElement("div");
+        correctEl.className = "text-lg sm:text-xl font-extrabold text-emerald-700 leading-relaxed break-words";
+        correctEl.textContent = `Correct / Guide Answer: ${m.correctText}`;
+
+        card.append(qEl, chosenEl, correctEl);
+        containerEl.appendChild(card);
+      });
+    }
+
+    function checkStudentResultImageParam() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        let encoded = params.get("view_result");
+        if (!encoded && window.location.hash && window.location.hash.includes("view_result=")) {
+          const hMatch = window.location.hash.match(/view_result=([^&]+)/);
+          if (hMatch) encoded = decodeURIComponent(hMatch[1]);
+        }
+        if (!encoded) return false;
+
+        const payload = decodeResultPayload(encoded);
+        if (!payload || !payload.name) return false;
+
+        const scoreNum = Number(payload.score) || 0;
+        const totalNum = Number(payload.total) || 0;
+        const pct = totalNum > 0 ? ((scoreNum / totalNum) * 100).toFixed(1) : "0.0";
+
+        const releaseMode = payload.releaseMode || "all";
+        const showResultsPart = releaseMode === "all" || releaseMode === "scores_results";
+        const showCorrectionsPart = releaseMode === "all" || releaseMode === "corrections_only";
+
+        const matchedSub = appState.submissions.find((s) =>
+          (payload.id && s.id === payload.id) ||
+          (s.name && s.name.toLowerCase() === String(payload.name).toLowerCase() && Number(s.total) === totalNum)
+        );
+        const corrItems = matchedSub && Array.isArray(matchedSub.missedItems) ? matchedSub.missedItems : [];
+
+        const slipData = {
+          ...payload,
+          score: scoreNum,
+          total: totalNum,
+          includeCorrections: showCorrectionsPart,
+          missedItems: showCorrectionsPart ? corrItems : []
+        };
+
+        syncHeaderAndLabels();
+
+        const scoreBoxEl = $("student-big-score-display").parentElement;
+        if (scoreBoxEl) {
+          scoreBoxEl.classList.toggle("hidden", !showResultsPart);
+        }
+        $("student-big-score-display").textContent = `${scoreNum}/${totalNum}`;
+        $("student-big-score-meta").textContent = `${payload.name} (${payload.indexNo || "—"}) • ${pct}%`;
+        $("student-big-score-meta").className = "text-xl sm:text-2xl font-extrabold text-slate-800 break-words";
+
+        studentViewPngDataUrl = renderResultCardPng(slipData);
+        const safeSlug = String(payload.name).replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || "Student";
+        studentViewFileName = `${safeSlug}_Result_Slip.png`;
+        $("student-result-png-img").src = studentViewPngDataUrl;
+
+        $("student-correction-count").textContent = corrItems.length > 0
+          ? `${corrItems.length} Question(s) to Review`
+          : "Official Score Summary";
+        populateCorrectionListContainer($("student-correction-list"), corrItems);
+
+        const toggleBtn = $("toggle-student-correction-btn");
+        const corrPanel = $("student-correction-panel");
+        if (showCorrectionsPart) {
+          toggleBtn.classList.remove("hidden");
+          if (releaseMode === "corrections_only" || !showResultsPart) {
+            corrPanel.classList.remove("hidden");
+            toggleBtn.textContent = "Hide Correction";
+          } else {
+            corrPanel.classList.add("hidden");
+            toggleBtn.textContent = "View Correction";
+          }
+        } else {
+          toggleBtn.classList.add("hidden");
+          corrPanel.classList.add("hidden");
+        }
+
+        showOnlyView("student-result-image-view");
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    $("toggle-student-correction-btn").addEventListener("click", () => {
+      const panel = $("student-correction-panel");
+      const isHidden = panel.classList.contains("hidden");
+      if (isHidden) {
+        panel.classList.remove("hidden");
+        $("toggle-student-correction-btn").textContent = "Hide Correction";
+        panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } else {
+        panel.classList.add("hidden");
+        $("toggle-student-correction-btn").textContent = "View Correction";
+      }
+    });
+
+    $("download-student-result-png-btn").addEventListener("click", () => {
+      if (!studentViewPngDataUrl) return;
+      const a = document.createElement("a");
+      a.href = studentViewPngDataUrl;
+      a.download = studentViewFileName;
+      a.click();
+    });
+
+    $("back-to-portal-from-result-btn").addEventListener("click", () => {
+      try {
+        const cleanUrl = window.location.href.split("?")[0].split("#")[0];
+        window.history.replaceState({}, document.title, cleanUrl);
+      } catch (e) {}
+      refreshStudentFacingView();
+    });
+
+    // =========================================================================
+    // REGISTRATION GATE & AUTO-FILL (STRICT @GMAIL.COM REQUIRED TO OPEN PORTAL)
+    // =========================================================================
+    $("student-index-input").addEventListener("input", (e) => {
+      const code = e.target.value.trim().toUpperCase();
+      const map = parseRegisterMap();
+      if (code && map.has(code)) {
+        $("student-name-input").value = map.get(code);
+        $("autofill-notice").classList.remove("hidden");
+      } else {
+        $("autofill-notice").classList.add("hidden");
+      }
+    });
+
+    function handleStudentGateSubmit(e) {
+      if (e && typeof e.preventDefault === "function") {
+        e.preventDefault();
+      }
+      const errBox = $("gate-error-box");
+      errBox.classList.add("hidden");
+
+      if (!appState.portalActive) {
+        errBox.textContent = "The assessment portal is currently turned off by your instructor.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      const name = $("student-name-input").value.trim();
+      const email = $("student-email-input").value.trim();
+      const indexNo = $("student-index-input").value.trim().toUpperCase() || "Not Provided";
+
+      if (!name) {
+        errBox.textContent = "Full Name is required before opening the portal.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      if (!isValidGmailAddress(email)) {
+        errBox.textContent = "Please enter a valid @gmail.com address (e.g., studentname@gmail.com) before the portal opens.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+
+      startExamSession({ name, email, indexNo });
+    }
+
+    $("student-gate-form").addEventListener("submit", handleStudentGateSubmit);
+
+    // =========================================================================
+    // RENDER ALL QUESTIONS AT ONCE + TIMER (OBJECTIVE A-D & THEORY TEXTAREA)
+    // =========================================================================
+    function countAnsweredInSession(session) {
+      if (!session || !session.answers) return 0;
+      return Object.values(session.answers).filter((val) => {
+        if (typeof val === "number") return true;
+        if (typeof val === "string") return val.trim().length > 0;
+        return false;
+      }).length;
+    }
+
+    function updateAnsweredCounters() {
+      if (!activeSession) return;
+      const total = appState.questions.length;
+      const answered = countAnsweredInSession(activeSession);
+      $("bar-answered-count").textContent = answered;
+      $("bar-total-count").textContent = total;
+      $("bottom-answered-count").textContent = answered;
+      $("bottom-total-count").textContent = total;
+    }
+
+    const OPTION_COLORS = [
+      {
+        letter: "A",
+        badgeClass: "bg-red-600 text-white",
+        badgeCheckedClass: "bg-red-950 text-white ring-4 ring-red-300 scale-105",
+        cardBorder: "border-red-200 hover:border-red-500 hover:bg-red-50/40",
+        checkedClass: ["border-red-900", "bg-red-200/90", "text-red-950", "font-extrabold", "ring-4", "ring-red-300", "shadow-md"]
+      },
+      {
+        letter: "B",
+        badgeClass: "bg-orange-500 text-white",
+        badgeCheckedClass: "bg-orange-950 text-white ring-4 ring-orange-300 scale-105",
+        cardBorder: "border-orange-200 hover:border-orange-500 hover:bg-orange-50/40",
+        checkedClass: ["border-orange-900", "bg-orange-200/90", "text-orange-950", "font-extrabold", "ring-4", "ring-orange-300", "shadow-md"]
+      },
+      {
+        letter: "C",
+        badgeClass: "bg-indigo-600 text-white",
+        badgeCheckedClass: "bg-indigo-950 text-white ring-4 ring-indigo-300 scale-105",
+        cardBorder: "border-indigo-200 hover:border-indigo-500 hover:bg-indigo-50/40",
+        checkedClass: ["border-indigo-900", "bg-indigo-200/90", "text-indigo-950", "font-extrabold", "ring-4", "ring-indigo-300", "shadow-md"]
+      },
+      {
+        letter: "D",
+        badgeClass: "bg-violet-600 text-white",
+        badgeCheckedClass: "bg-violet-950 text-white ring-4 ring-violet-300 scale-105",
+        cardBorder: "border-violet-200 hover:border-violet-500 hover:bg-violet-50/40",
+        checkedClass: ["border-violet-900", "bg-violet-200/90", "text-violet-950", "font-extrabold", "ring-4", "ring-violet-300", "shadow-md"]
+      }
+    ];
+
+    function renderAllQuestionsOnce() {
+      const container = $("questions-container");
+      container.innerHTML = "";
+
+      appState.questions.forEach((item, idx) => {
+        const isTheory = item.type === "theory";
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4 min-w-0";
+
+        const meta = document.createElement("div");
+        meta.className = "flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-teal-700";
+        const position = document.createElement("span");
+        position.textContent = `Question ${idx + 1} of ${appState.questions.length} • ${isTheory ? "Theory" : "Objective"}`;
+        const topic = document.createElement("span");
+        topic.className = isTheory
+          ? "bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-0.5 rounded-full"
+          : "bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full";
+        topic.textContent = item.topic || (isTheory ? "Theory Question" : "Objective Assessment");
+        meta.append(position, topic);
+
+        const qText = document.createElement("p");
+        qText.className = "text-sm sm:text-base font-semibold text-slate-900 leading-snug break-words";
+        qText.textContent = `${idx + 1}. ${item.question}`;
+
+        card.append(meta, qText);
+
+        if (isTheory) {
+          const theoryWrap = document.createElement("div");
+          theoryWrap.className = "space-y-1.5 pt-1";
+
+          const lbl = document.createElement("label");
+          lbl.className = "block text-xs font-semibold text-slate-600";
+          lbl.textContent = "Your Written Answer:";
+
+          const textarea = document.createElement("textarea");
+          textarea.rows = 4;
+          textarea.placeholder = "Type your theory answer clearly here...";
+          textarea.className = "w-full rounded-xl border-2 border-slate-300 bg-slate-50/50 p-3.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500";
+          if (activeSession && typeof activeSession.answers[item.id] === "string") {
+            textarea.value = activeSession.answers[item.id];
+          }
+
+          textarea.addEventListener("input", () => {
+            if (!activeSession) return;
+            activeSession.answers[item.id] = textarea.value;
+            updateAnsweredCounters();
+          });
+
+          theoryWrap.append(lbl, textarea);
+          card.appendChild(theoryWrap);
+        } else {
+          const gridWrap = document.createElement("div");
+          gridWrap.className = "space-y-3 pt-1 min-w-0";
+
+          const allRadios = [];
+
+          function buildOptionBox(optIdx) {
+            const optText = item.options[optIdx] || "";
+            const colorCfg = OPTION_COLORS[optIdx] || OPTION_COLORS[0];
+            const inputId = `q_${item.id}_opt_${optIdx}`;
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "flex-1 min-w-0";
+
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = `question_${item.id}`;
+            radio.id = inputId;
+            radio.value = String(optIdx);
+            radio.className = "sr-only option-radio";
+            if (activeSession && activeSession.answers[item.id] === optIdx) {
+              radio.checked = true;
+            }
+
+            const label = document.createElement("label");
+            label.htmlFor = inputId;
+            label.className = `option-card flex items-start gap-3 p-3.5 rounded-xl border-2 text-xs sm:text-sm text-slate-800 cursor-pointer h-full ${colorCfg.cardBorder}`;
+
+            const badge = document.createElement("span");
+            badge.className = `w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-xs shrink-0 ${colorCfg.badgeClass}`;
+            badge.textContent = colorCfg.letter;
+
+            const optionSpan = document.createElement("span");
+            optionSpan.className = "leading-relaxed min-w-0 break-words";
+            optionSpan.textContent = optText;
+
+            label.append(badge, optionSpan);
+
+            const baseBadgeClasses = colorCfg.badgeClass.split(" ");
+            const deepBadgeClasses = colorCfg.badgeCheckedClass.split(" ");
+            const deepCardClasses = colorCfg.checkedClass;
+
+            function syncOptionHighlight() {
+              if (radio.checked) {
+                label.classList.add(...deepCardClasses);
+                badge.classList.remove(...baseBadgeClasses);
+                badge.classList.add(...deepBadgeClasses);
+              } else {
+                label.classList.remove(...deepCardClasses);
+                badge.classList.remove(...deepBadgeClasses);
+                badge.classList.add(...baseBadgeClasses);
+              }
+            }
+
+            syncOptionHighlight();
+            allRadios.push({ radio, syncOptionHighlight });
+
+            radio.addEventListener("change", () => {
+              if (!activeSession) return;
+              activeSession.answers[item.id] = optIdx;
+              updateAnsweredCounters();
+              allRadios.forEach((r) => r.syncOptionHighlight());
+            });
+
+            wrapper.append(radio, label);
+            return wrapper;
+          }
+
+          const rowAB = document.createElement("div");
+          rowAB.className = "grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8 min-w-0";
+          rowAB.append(buildOptionBox(0), buildOptionBox(1));
+
+          const rowCD = document.createElement("div");
+          rowCD.className = "grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-8 min-w-0";
+          rowCD.append(buildOptionBox(2), buildOptionBox(3));
+
+          gridWrap.append(rowAB, rowCD);
+          card.appendChild(gridWrap);
+        }
+
+        container.appendChild(card);
+      });
+
+      updateAnsweredCounters();
+    }
+
+    function startExamSession(studentInfo) {
+      if (activeSession && activeSession.timerId) {
+        clearInterval(activeSession.timerId);
+      }
+
+      activeSession = {
+        name: studentInfo.name,
+        email: studentInfo.email,
+        indexNo: studentInfo.indexNo,
+        answers: {},
+        remainingSeconds: Math.min(86400, Math.max(10, Number(appState.durationSeconds) || 3600)),
+        timerId: null
+      };
+
+      $("paper-student-name").textContent = activeSession.name;
+      $("paper-student-email").textContent = activeSession.email;
+      $("paper-student-index").textContent = activeSession.indexNo;
+      $("bar-student-name").textContent = `${activeSession.name} (${activeSession.indexNo})`;
+      $("countdown-display").textContent = formatTime(activeSession.remainingSeconds);
+
+      renderAllQuestionsOnce();
+      showOnlyView("exam-paper-view");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      activeSession.timerId = setInterval(() => {
+        if (!activeSession) return;
+        activeSession.remainingSeconds -= 1;
+        $("countdown-display").textContent = formatTime(activeSession.remainingSeconds);
+        if (activeSession.remainingSeconds <= 0) {
+          finalizeSubmission(true);
+        }
+      }, 1000);
+    }
+
+    function finalizeSubmission(autoSubmitted = false) {
+      if (!activeSession) return;
+      if (activeSession.timerId) clearInterval(activeSession.timerId);
+
+      const questions = appState.questions;
+      let score = 0;
+      const missedItems = [];
+      const responseDetails = [];
+      const letters = ["A", "B", "C", "D"];
+
+      questions.forEach((q, i) => {
+        const chosen = activeSession.answers[q.id];
+        if (q.type === "theory") {
+          const written = typeof chosen === "string" && chosen.trim() ? chosen.trim() : "No written response provided";
+          const guide = q.modelAnswer || "Instructor grading guide answer";
+          responseDetails.push({
+            number: i + 1,
+            type: "theory",
+            question: q.question,
+            chosenText: written,
+            correctText: guide
+          });
+          missedItems.push({
+            number: i + 1,
+            question: `${q.question} [Theory]`,
+            chosenText: written,
+            correctText: guide
+          });
+        } else {
+          const correctLetter = letters[q.answer] || "A";
+          const correctText = `${correctLetter}. ${q.options[q.answer] || ""}`;
+          const chosenText = chosen !== undefined && chosen !== null
+            ? `${letters[chosen]}. ${q.options[chosen] || ""}`
+            : "No answer selected";
+          const isRight = chosen === q.answer;
+          if (isRight) {
+            score += 1;
+          } else {
+            missedItems.push({
+              number: i + 1,
+              question: q.question,
+              chosenText,
+              correctText
+            });
+          }
+          responseDetails.push({
+            number: i + 1,
+            type: "objective",
+            isRight,
+            question: q.question,
+            chosenText,
+            correctText
+          });
+        }
+      });
+
+      const refId = "HIM-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+      const nowStr = new Date().toLocaleString();
+
+      const record = {
+        id: refId,
+        name: activeSession.name,
+        indexNo: activeSession.indexNo,
+        email: activeSession.email,
+        score,
+        total: questions.length,
+        missedItems,
+        responseDetails,
+        submittedAt: nowStr,
+        autoSubmitted,
+        sentStatus: "Pending"
+      };
+
+      appState.submissions.unshift(record);
+      saveAppState();
+
+      $("ty-student-email").textContent = record.email;
+      $("ty-ref-id").textContent = record.id;
+      $("ty-time").textContent = record.submittedAt;
+
+      activeSession = null;
+      $("student-gate-form").reset();
+      $("autofill-notice").classList.add("hidden");
+
+      showOnlyView("submitted-thankyou-view");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    $("bar-submit-btn").addEventListener("click", () => finalizeSubmission(false));
+    $("bottom-submit-btn").addEventListener("click", () => finalizeSubmission(false));
+    $("ty-new-session-btn").addEventListener("click", () => refreshStudentFacingView());
+
+    document.addEventListener("contextmenu", (e) => {
+      if (activeSession && $("exam-paper-view").contains(e.target)) {
+        e.preventDefault();
+      }
+    });
+
+    // =========================================================================
+    // HIDDEN INSTRUCTOR DASHBOARD ACCESS & CONTROLS
+    // =========================================================================
+    function openInstructorPortal() {
+      showOnlyView("instructor-dashboard-view");
+      if (adminUnlocked) {
+        $("admin-pin-lock").classList.add("hidden");
+        $("admin-panel-body").classList.remove("hidden");
+        populateAdminFields();
+      } else {
+        $("admin-pin-lock").classList.remove("hidden");
+        $("admin-panel-body").classList.add("hidden");
+        $("admin-pin-input").value = "";
+        $("pin-error-msg").classList.add("hidden");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    $("him-secret-badge").addEventListener("click", () => {
+      badgeTapCount += 1;
+      clearTimeout(badgeTapTimer);
+      badgeTapTimer = setTimeout(() => { badgeTapCount = 0; }, 2500);
+      if (badgeTapCount >= 5) {
+        badgeTapCount = 0;
+        openInstructorPortal();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") ||
+          (e.altKey && e.shiftKey && e.key.toLowerCase() === "i")) {
+        e.preventDefault();
+        openInstructorPortal();
+      }
+    });
+
+    (function checkSecretUrlTrigger() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("admin") === "1" || window.location.hash === "#instructor") {
+          setTimeout(() => openInstructorPortal(), 50);
+        }
+      } catch (e) {}
+    })();
+
+    $("exit-admin-lock-btn").addEventListener("click", () => {
+      refreshStudentFacingView();
+    });
+
+    $("admin-pin-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entered = $("admin-pin-input").value.trim();
+      if (entered === appState.pin) {
+        adminUnlocked = true;
+        $("admin-pin-lock").classList.add("hidden");
+        $("admin-panel-body").classList.remove("hidden");
+        populateAdminFields();
+      } else {
+        $("pin-error-msg").textContent = "Incorrect PIN.";
+        $("pin-error-msg").classList.remove("hidden");
+      }
+    });
+
+    $("lock-admin-btn").addEventListener("click", () => {
+      adminUnlocked = false;
+      refreshStudentFacingView();
+    });
+
+    function populateAdminFields() {
+      $("cfg-program").value = appState.program;
+      $("cfg-course").value = appState.course;
+      $("cfg-instructor").value = appState.instructor;
+      $("cfg-pin").value = appState.pin;
+
+      const totalMins = Math.round((appState.durationSeconds || 3600) / 60);
+      $("cfg-hours").value = Math.min(24, Math.floor(totalMins / 60));
+      $("cfg-minutes").value = totalMins % 60;
+
+      $("register-textarea").value = appState.registerText || "";
+      $("qbank-count").textContent = appState.questions.length;
+
+      $("cfg-emailjs-public").value = appState.emailjs.publicKey || "";
+      $("cfg-emailjs-service").value = appState.emailjs.serviceId || "";
+      $("cfg-emailjs-template").value = appState.emailjs.templateId || "";
+      $("cfg-live-portal-url").value = getBasePortalUrl();
+      updateEmailJSStatus();
+
+      const toggleBtn = $("toggle-portal-btn");
+      if (appState.portalActive) {
+        toggleBtn.textContent = "Portal: ON";
+        toggleBtn.className = "px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-emerald-500 text-slate-950";
+      } else {
+        toggleBtn.textContent = "Portal: OFF";
+        toggleBtn.className = "px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer bg-amber-400 text-slate-950";
+      }
+
+      renderSubmissionsTable();
+    }
+
+    function updateEmailJSStatus() {
+      const ok = appState.emailjs.publicKey && appState.emailjs.serviceId && appState.emailjs.templateId;
+      $("emailjs-status").textContent = ok
+        ? "✓ EmailJS configured — ready to send PNG result links from bobninja7000@gmail.com"
+        : "Not configured yet — follow the steps above";
+      $("emailjs-status").className = ok
+        ? "text-xs text-emerald-700 font-medium"
+        : "text-xs text-slate-500";
+    }
+
+    $("toggle-portal-btn").addEventListener("click", () => {
+      appState.portalActive = !appState.portalActive;
+      saveAppState();
+      syncHeaderAndLabels();
+      populateAdminFields();
+    });
+
+    $("save-meta-btn").addEventListener("click", () => {
+      appState.program = $("cfg-program").value.trim() || "HIM";
+      appState.course = $("cfg-course").value.trim() || "SOFTWARE APPLICATION IN HEALTHCARE";
+      appState.instructor = $("cfg-instructor").value.trim() || "BOB NINJA 🥷";
+      appState.pin = $("cfg-pin").value.trim() || "HIM2026";
+      saveAppState();
+      syncHeaderAndLabels();
+      populateAdminFields();
+      alert("Program, course, instructor, and PIN updated.");
+    });
+
+    $("save-emailjs-btn").addEventListener("click", () => {
+      appState.emailjs = {
+        publicKey: $("cfg-emailjs-public").value.trim(),
+        serviceId: $("cfg-emailjs-service").value.trim(),
+        templateId: $("cfg-emailjs-template").value.trim()
+      };
+      const urlVal = $("cfg-live-portal-url").value.trim();
+      if (urlVal) {
+        appState.livePortalUrl = urlVal;
+      }
+      saveAppState();
+      updateEmailJSStatus();
+      alert("EmailJS & Google Result Image settings saved.");
+    });
+
+    function setDurationFromMinutes(totalMins) {
+      const clampedMins = Math.min(1440, Math.max(1, Number(totalMins) || 60));
+      appState.durationSeconds = clampedMins * 60;
+      if (activeSession) {
+        activeSession.remainingSeconds = appState.durationSeconds;
+        $("countdown-display").textContent = formatTime(activeSession.remainingSeconds);
+      }
+      saveAppState();
+      populateAdminFields();
+      alert(`Quiz duration set to ${clampedMins} minute(s) (${(clampedMins / 60).toFixed(2)} hrs).`);
+    }
+
+    $("apply-duration-btn").addEventListener("click", () => {
+      const hrs = Math.min(24, Math.max(0, Number($("cfg-hours").value) || 0));
+      const mins = Math.min(59, Math.max(0, Number($("cfg-minutes").value) || 0));
+      const total = hrs * 60 + mins;
+      if (total <= 0) {
+        alert("Please set at least 1 minute.");
+        return;
+      }
+      setDurationFromMinutes(total);
+    });
+
+    document.querySelectorAll(".preset-dur-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setDurationFromMinutes(Number(btn.dataset.presetMins));
+      });
+    });
+
+    function addExtraTimeMinutes(minsToAdd) {
+      const add = Number(minsToAdd) || 0;
+      if (add <= 0) return;
+      if (activeSession) {
+        activeSession.remainingSeconds = Math.min(86400, activeSession.remainingSeconds + add * 60);
+        $("countdown-display").textContent = formatTime(activeSession.remainingSeconds);
+        alert(`Added +${add} minute(s) to the active student's timer.`);
+      } else {
+        appState.durationSeconds = Math.min(86400, appState.durationSeconds + add * 60);
+        saveAppState();
+        populateAdminFields();
+        alert(`Added +${add} minute(s) to default quiz duration.`);
+      }
+    }
+
+    document.querySelectorAll(".add-time-btn").forEach((btn) => {
+      btn.addEventListener("click", () => addExtraTimeMinutes(Number(btn.dataset.addMins)));
+    });
+
+    $("apply-custom-extra-btn").addEventListener("click", () => {
+      addExtraTimeMinutes(Number($("custom-extra-mins").value));
+      $("custom-extra-mins").value = "";
+    });
+
+    // =========================================================================
+    // INSTRUCTOR RESULT VIEWER / THEORY GRADER & PNG DISPATCH
+    // =========================================================================
+    function openStudentResultInspector(subIdx) {
+      const rec = appState.submissions[subIdx];
+      if (!rec) return;
+      currentInspectedIndex = subIdx;
+
+      $("inspector-student-title").textContent = `${rec.name} (${rec.indexNo || "—"})`;
+      $("inspector-student-meta").textContent = `Gmail: ${rec.email} • Ref: ${rec.id} • Submitted: ${rec.submittedAt}`;
+      $("inspector-score-input").max = String(rec.total || 50);
+      $("inspector-score-input").value = String(Number(rec.score) || 0);
+      $("inspector-total-label").textContent = `/ ${Number(rec.total) || 50}`;
+
+      const listEl = $("inspector-answers-list");
+      listEl.innerHTML = "";
+      const details = Array.isArray(rec.responseDetails) && rec.responseDetails.length > 0
+        ? rec.responseDetails
+        : (rec.missedItems || []).map((m) => ({
+            number: m.number,
+            type: "objective",
+            question: m.question,
+            chosenText: m.chosenText,
+            correctText: m.correctText
+          }));
+
+      details.forEach((item) => {
+        const box = document.createElement("div");
+        box.className = "bg-white rounded-xl border border-slate-200 p-3.5 space-y-1 text-xs sm:text-sm";
+        const tag = item.type === "theory" ? "[Theory]" : "[Objective]";
+        box.innerHTML = `
+          <div class="font-bold text-slate-900">Q${escapeHtml(item.number)} ${escapeHtml(tag)}: ${escapeHtml(item.question)}</div>
+          <div class="text-slate-700"><strong>Student Response:</strong> ${escapeHtml(item.chosenText)}</div>
+          <div class="text-emerald-700"><strong>Expected / Guide:</strong> ${escapeHtml(item.correctText)}</div>
+        `;
+        listEl.appendChild(box);
+      });
+
+      $("student-result-inspector-box").classList.remove("hidden");
+      $("student-result-inspector-box").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    $("inspector-save-score-btn").addEventListener("click", () => {
+      if (currentInspectedIndex === null) return;
+      const rec = appState.submissions[currentInspectedIndex];
+      if (!rec) return;
+      const maxScore = Number(rec.total) || 50;
+      const nextScore = Math.min(maxScore, Math.max(0, Number($("inspector-score-input").value) || 0));
+      rec.score = nextScore;
+      saveAppState();
+      renderSubmissionsTable();
+      if (currentDispatchRecord && currentDispatchRecord.id === rec.id) {
+        prepareDispatchForRecord(rec);
+      }
+      alert(`Updated ${rec.name}'s score to ${nextScore}/${maxScore}.`);
+    });
+
+    $("inspector-close-btn").addEventListener("click", () => {
+      currentInspectedIndex = null;
+      $("student-result-inspector-box").classList.add("hidden");
+    });
+
+    function getSelectedReleaseMode() {
+      const el = $("result-release-mode");
+      return el ? el.value : "all";
+    }
+
+    function buildResultMessage(rec, includeCorrections) {
+      const course = escapeHtml(appState.course);
+      const studentName = escapeHtml(rec.name);
+      const instructor = escapeHtml(appState.instructor);
+      const scoreNum = Number(rec.score) || 0;
+      const totalNum = Number(rec.total) || 0;
+      const releaseMode = getSelectedReleaseMode();
+      const effectiveCorrections = (releaseMode === "scores_results")
+        ? false
+        : (releaseMode === "corrections_only" ? true : Boolean(includeCorrections));
+
+      const linkPayload = {
+        program: appState.program,
+        course: appState.course,
+        instructor: appState.instructor,
+        id: rec.id,
+        name: rec.name,
+        indexNo: rec.indexNo,
+        score: scoreNum,
+        total: totalNum,
+        submittedAt: rec.submittedAt,
+        releaseMode
+      };
+
+      const encoded = encodeResultPayload(linkPayload);
+      const baseUrl = getBasePortalUrl();
+      const separator = baseUrl.includes("?") ? "&" : "?";
+      const imageViewerUrl = `${baseUrl}${separator}view_result=${encoded}`;
+      const safeViewerUrl = escapeHtml(imageViewerUrl);
+
+      const pngPayload = {
+        ...linkPayload,
+        includeCorrections: effectiveCorrections,
+        missedItems: effectiveCorrections ? (rec.missedItems || []).slice(0, 50) : []
+      };
+      const pngDataUrl = renderResultCardPng(pngPayload);
+
+      const plain = `Dear ${rec.name},
+
+Your official score for ${appState.course} is ${scoreNum}/${totalNum}.
+
+Tap the link below to view and download your Result Card Image (PNG) in Google Chrome:
+${imageViewerUrl}
+
+Best regards,
+${appState.instructor}
+Course Instructor — ${appState.course}
+bobninja7000@gmail.com`;
+
+      const html = `
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#444444;">
+  <tr><td style="padding:0;background:#eef6df;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:720px;margin:0 auto;border-collapse:collapse;">
+      <tr><td style="padding:36px 5%;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;background:#ffffff;border-radius:12px;border-collapse:collapse;">
+          <tr><td style="padding:36px 40px 10px;font-size:24px;line-height:1.3;font-weight:700;color:#1e293b;">Official Score: ${scoreNum}/${totalNum} — ${course}</td></tr>
+          <tr><td style="padding:8px 40px 24px;font-size:16px;line-height:1.6;color:#475569;">Dear <strong>${studentName}</strong>,<br>Your score is <strong>${scoreNum}/${totalNum}</strong>. Tap the button below to view your result card in Google Chrome.</td></tr>
+          <tr><td style="padding:0 40px 38px;">
+            <a href="${safeViewerUrl}" target="_blank" style="display:inline-block;padding:18px 28px;background:#2e8b22;color:#ffffff;text-decoration:none;text-align:center;font-size:18px;line-height:1.2;font-weight:700;border-radius:8px;">VIEW RESULT (${scoreNum}/${totalNum})</a>
+          </td></tr>
+        </table>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+<div style="max-width:640px;margin:18px auto 0;padding:0 18px;font-family:Arial,Helvetica,sans-serif;color:#64748b;font-size:13px;">
+  <p>Best regards,<br><strong>${instructor}</strong> • Course Instructor — ${course}<br><a href="mailto:bobninja7000@gmail.com" style="color:#2e8b22;">bobninja7000@gmail.com</a></p>
+</div>`;
+
+      return {
+        plain,
+        html,
+        subject: `Score (${scoreNum}/${totalNum}): ${appState.course}`,
+        viewUrl: imageViewerUrl,
+        pngDataUrl
+      };
+    }
+
+    function prepareDispatchForRecord(rec) {
+      currentDispatchRecord = rec;
+      const includeCorr = $("include-corrections-toggle").checked;
+      const { plain, subject, viewUrl, pngDataUrl } = buildResultMessage(rec, includeCorr);
+
+      currentGeneratedPngDataUrl = pngDataUrl;
+      currentGeneratedResultUrl = viewUrl;
+
+      const mailtoSubject = encodeURIComponent(subject);
+      const mailtoBody = encodeURIComponent(plain);
+      $("mailto-result-link").href = `mailto:${encodeURIComponent(rec.email)}?subject=${mailtoSubject}&body=${mailtoBody}`;
+
+      $("dispatch-target-email").textContent = rec.email;
+      $("admin-result-png-preview").src = pngDataUrl;
+      $("result-dispatch-box").classList.remove("hidden");
+      $("emailjs-send-feedback").classList.add("hidden");
+
+      const emailjsReady = appState.emailjs.publicKey && appState.emailjs.serviceId && appState.emailjs.templateId;
+      if (emailjsReady) {
+        $("send-via-emailjs-btn").classList.remove("hidden");
+      } else {
+        $("send-via-emailjs-btn").classList.add("hidden");
+      }
+    }
+
+    $("include-corrections-toggle").addEventListener("change", () => {
+      if (currentDispatchRecord) {
+        prepareDispatchForRecord(currentDispatchRecord);
+      }
+    });
+
+    $("result-release-mode").addEventListener("change", () => {
+      if (currentDispatchRecord) {
+        prepareDispatchForRecord(currentDispatchRecord);
+      }
+    });
+
+    function renderSubmissionsTable() {
+      const tbody = $("submissions-tbody");
+      tbody.innerHTML = "";
+
+      if (!appState.submissions.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400">No student submissions recorded yet.</td></tr>`;
+        return;
+      }
+
+      appState.submissions.forEach((rec, index) => {
+        const tr = document.createElement("tr");
+        const pct = rec.total > 0 ? ((rec.score / rec.total) * 100).toFixed(1) : "0.0";
+        const statusBadge = rec.sentStatus === "Sent"
+          ? `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Sent</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Pending</span>`;
+
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(rec.name)}</td>
+          <td class="py-2.5 px-3 font-mono text-xs text-slate-600">${escapeHtml(rec.indexNo)}</td>
+          <td class="py-2.5 px-3 text-slate-700">${escapeHtml(rec.email)}</td>
+          <td class="py-2.5 px-3 font-semibold text-slate-900">${Number(rec.score)}/${Number(rec.total)} (${pct}%)</td>
+          <td class="py-2.5 px-3">${statusBadge}</td>
+          <td class="py-2.5 px-3 text-right space-x-1.5 whitespace-nowrap">
+            <button type="button" data-view-idx="${index}"
+              class="view-student-result-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">
+              View / Grade
+            </button>
+            <button type="button" data-sub-idx="${index}"
+              class="send-single-result-btn px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-xs font-bold cursor-pointer">
+              Send Results
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.querySelectorAll(".view-student-result-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          openStudentResultInspector(Number(btn.dataset.viewIdx));
+        });
+      });
+
+      document.querySelectorAll(".send-single-result-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.subIdx);
+          const rec = appState.submissions[idx];
+          if (!rec) return;
+          prepareDispatchForRecord(rec);
+          $("result-dispatch-box").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      });
+    }
+
+    $("download-admin-png-btn").addEventListener("click", () => {
+      if (!currentGeneratedPngDataUrl || !currentDispatchRecord) return;
+      const safeSlug = String(currentDispatchRecord.name).replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || "Student";
+      const a = document.createElement("a");
+      a.href = currentGeneratedPngDataUrl;
+      a.download = `${safeSlug}_Result_Slip.png`;
+      a.click();
+    });
+
+    $("copy-result-link-btn").addEventListener("click", () => {
+      if (!currentGeneratedResultUrl) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(currentGeneratedResultUrl).then(() => {
+          alert("Google Result Image link copied to clipboard.");
+        }).catch(() => {
+          prompt("Copy this Google Result Image link:", currentGeneratedResultUrl);
+        });
+      } else {
+        prompt("Copy this Google Result Image link:", currentGeneratedResultUrl);
+      }
+    });
+
+    $("send-via-emailjs-btn").addEventListener("click", async () => {
+      if (!currentDispatchRecord) return;
+      const rec = currentDispatchRecord;
+      const includeCorr = $("include-corrections-toggle").checked;
+      const { plain, html, subject, viewUrl } = buildResultMessage(rec, includeCorr);
+
+      const feedback = $("emailjs-send-feedback");
+      feedback.classList.remove("hidden");
+      feedback.className = "text-xs rounded-lg p-2.5 bg-slate-800 text-slate-200";
+      feedback.textContent = "Sending PNG result link… please wait";
+
+      try {
+        if (typeof emailjs === "undefined") {
+          throw new Error("EmailJS library did not load.");
+        }
+        emailjs.init({ publicKey: appState.emailjs.publicKey });
+
+        await emailjs.send(
+          appState.emailjs.serviceId,
+          appState.emailjs.templateId,
+          {
+            to_email: rec.email,
+            from_name: appState.instructor,
+            reply_to: "bobninja7000@gmail.com",
+            subject: subject,
+            message_html: html,
+            message: plain,
+            student_name: rec.name,
+            score: `${rec.score}/${rec.total}`,
+            course: appState.course,
+            view_url: viewUrl
+          }
+        );
+
+        rec.sentStatus = "Sent";
+        saveAppState();
+        renderSubmissionsTable();
+
+        feedback.className = "text-xs rounded-lg p-2.5 bg-emerald-900/60 text-emerald-200 border border-emerald-700";
+        feedback.textContent = `✓ Result image link sent to ${rec.email}. When they tap VIEW RESULT in Gmail, Google Chrome opens their result card (${rec.score}/${rec.total}).`;
+      } catch (err) {
+        console.error(err);
+        feedback.className = "text-xs rounded-lg p-2.5 bg-rose-900/60 text-rose-200 border border-rose-700";
+        feedback.textContent = `Failed to send: ${err?.text || err?.message || "Unknown error"}. Check your EmailJS keys and template variables.`;
+      }
+    });
+
+    $("export-csv-btn").addEventListener("click", () => {
+      const rows = [["Ref ID", "Student Name", "Index Number", "Gmail", "Score", "Total", "Submitted At", "Status"]];
+      appState.submissions.forEach((r) => {
+        rows.push([r.id, r.name, r.indexNo, r.email, r.score, r.total, r.submittedAt, r.sentStatus]);
+      });
+      const csv = rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "him-quiz-results.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    $("clear-submissions-btn").addEventListener("click", () => {
+      if (!confirm("Delete all recorded student submissions?")) return;
+      appState.submissions = [];
+      currentInspectedIndex = null;
+      saveAppState();
+      $("student-result-inspector-box").classList.add("hidden");
+      $("result-dispatch-box").classList.add("hidden");
+      renderSubmissionsTable();
+    });
+
+    // =========================================================================
+    // REGISTER & QUESTION BANK MANAGEMENT (OBJECTIVE & THEORY, MIN 50)
+    // =========================================================================
+    $("save-register-btn").addEventListener("click", () => {
+      appState.registerText = $("register-textarea").value;
+      saveAppState();
+      alert("Class register saved.");
+    });
+
+    $("new-q-type").addEventListener("change", (e) => {
+      const isTheory = e.target.value === "theory";
+      $("new-q-obj-fields").classList.toggle("hidden", isTheory);
+      $("new-q-theory-fields").classList.toggle("hidden", !isTheory);
+    });
+
+    $("add-question-btn").addEventListener("click", () => {
+      const qType = $("new-q-type").value;
+      const qText = $("new-q-text").value.trim();
+
+      if (!qText) {
+        alert("Please enter the question prompt.");
+        return;
+      }
+
+      if (qType === "theory") {
+        const guideAns = $("new-q-model-ans").value.trim() || "Instructor grading guide answer.";
+        appState.questions.push({
+          id: appState.questions.length + 1,
+          type: "theory",
+          topic: TOPICS[3],
+          question: qText,
+          options: [],
+          answer: null,
+          modelAnswer: guideAns
+        });
+        $("new-q-model-ans").value = "";
+      } else {
+        const opts = [0, 1, 2, 3].map((i) => $(`new-q-opt${i}`).value.trim());
+        const ans = Number($("new-q-ans").value);
+        if (opts.some((o) => !o)) {
+          alert("Please fill in the question and all four options (A–D).");
+          return;
+        }
+        appState.questions.push({
+          id: appState.questions.length + 1,
+          type: "objective",
+          topic: TOPICS[appState.questions.length % 3],
+          question: qText,
+          options: opts,
+          answer: ans,
+          modelAnswer: ""
+        });
+        [0, 1, 2, 3].forEach((i) => { $(`new-q-opt${i}`).value = ""; });
+      }
+
+      saveAppState();
+      syncHeaderAndLabels();
+      $("new-q-text").value = "";
+      $("qbank-count").textContent = appState.questions.length;
+      alert(`Question added. Total questions: ${appState.questions.length}`);
+    });
+
+    // =========================================================================
+    // RESILIENT MASS QUESTION PASTE PARSER (OBJECTIVE A-D & THEORY QUESTIONS)
+    // =========================================================================
+    function expandInlineQuestionBlock(blockLines) {
+      const joined = blockLines.join(" ").replace(/\s+/g, " ").trim();
+      const qMatch = joined.match(/^(?:\*\*)?(?:Q(?:uestion)?\s*)?(\d+)[\.)\]:-]+\s*(.+)$/i);
+      if (!qMatch) return blockLines;
+
+      const qNum = qMatch[1];
+      const body = qMatch[2];
+      const optMatches = [...body.matchAll(/(?:^|\s)\*?[\(\[]?([A-Da-d])[\)\].:-]\s+/g)];
+      if (optMatches.length < 4) return blockLines;
+
+      const firstIdx = optMatches[0].index;
+      const qText = body.slice(0, firstIdx).replace(/^\*\*|\*\*$/g, "").trim();
+      const expanded = [`${qNum}. ${qText}`];
+
+      for (let i = 0; i < optMatches.length; i++) {
+        const m = optMatches[i];
+        const letter = m[1].toUpperCase();
+        const start = m.index + m[0].length;
+        const end = i + 1 < optMatches.length ? optMatches[i + 1].index : body.length;
+        let optText = body.slice(start, end).trim();
+
+        const ansTailMatch = optText.match(/\s+(?:\*\*)?(?:Correct\s*)?(?:Ans(?:wer)?|Key)(?:\*\*)?\s*[:=-]\s*(?:\*\*)?(?:Option\s*)?\(?([A-Da-d])\)?.*$/i);
+        let tailAnsLine = null;
+        if (ansTailMatch) {
+          tailAnsLine = `Answer: ${ansTailMatch[1].toUpperCase()}`;
+          optText = optText.slice(0, ansTailMatch.index).trim();
+        }
+
+        expanded.push(`${letter}. ${optText}`);
+        if (tailAnsLine) {
+          expanded.push(tailAnsLine);
+        }
+      }
+
+      return expanded;
+    }
+
+    function parseMassQuestions(rawText) {
+      const letterMap = { A: 0, B: 1, C: 2, D: 3 };
+      const rawLines = rawText.replace(/\r/g, "").split("\n");
+      const parsed = [];
+      const errors = [];
+
+      const blocks = [];
+      let currentBlock = [];
+
+      const qStartRe = /^\s*(?:\*\*)?(?:Q(?:uestion)?\s*)?(\d+)[\.)\]:-]+(?:\*\*)?\s*(.*)$/i;
+      const ansStandaloneRe = /^\s*(?:\*\*)?(?:Correct\s*)?(?:Ans(?:wer)?|Key)(?:\*\*)?\s*[:=-]\s*(?:\*\*)?(?:Option\s*)?\(?([A-Da-d])\)?(?:[\.)\]:-].*)?(?:\*\*)?\s*$/i;
+      const guideAnsRe = /^\s*(?:\*\*)?(?:Guide\s*Answer|Model\s*Answer|Marking\s*Guide|Theory\s*Answer)(?:\*\*)?\s*[:=-]\s*(.+)$/i;
+
+      for (const rawLine of rawLines) {
+        const trimmed = rawLine.trim();
+        if (!trimmed) continue;
+        if (/^[-=*_]{3,}$/.test(trimmed) || /^#{1,6}\s+/.test(trimmed)) continue;
+
+        const qMatch = trimmed.match(qStartRe);
+        if (qMatch) {
+          if (currentBlock.length > 0) {
+            blocks.push(currentBlock);
+          }
+          currentBlock = [trimmed];
+        } else if (currentBlock.length > 0) {
+          currentBlock.push(trimmed);
+        } else if (ansStandaloneRe.test(trimmed) && parsed.length > 0) {
+          const m = trimmed.match(ansStandaloneRe);
+          if (m && parsed[parsed.length - 1].type === "objective") {
+            parsed[parsed.length - 1].answer = letterMap[m[1].toUpperCase()];
+          }
+        }
+      }
+      if (currentBlock.length > 0) {
+        blocks.push(currentBlock);
+      }
+
+      const optRe = /^\s*(?:[-•]\s*)?(\*?)\s*\(?([A-Da-d])\)[\.)\]:-]\s*(.+)$/;
+
+      blocks.forEach((blk, bIdx) => {
+        const lines = expandInlineQuestionBlock(blk);
+        const qHeader = lines[0].match(qStartRe);
+        const qNum = qHeader ? qHeader[1] : String(bIdx + 1);
+        let qText = qHeader ? qHeader[2].replace(/^\*\*|\*\*$/g, "").trim() : "";
+
+        let explicitTheory = false;
+        if (/^theory\s*[:=-]\s*/i.test(qText)) {
+          explicitTheory = true;
+          qText = qText.replace(/^theory\s*[:=-]\s*/i, "").trim();
+        }
+
+        const opts = ["", "", "", ""];
+        let hasAnyOption = false;
+        let ans = null;
+        let modelAnswer = "";
+        let lastTarget = "q";
+
+        for (let i = 1; i < lines.length; i++) {
+          const ln = lines[i].trim();
+          const ansM = ln.match(ansStandaloneRe);
+          if (ansM) {
+            ans = letterMap[ansM[1].toUpperCase()];
+            lastTarget = null;
+            continue;
+          }
+
+          const guideM = ln.match(guideAnsRe);
+          if (guideM) {
+            modelAnswer = guideM[1].trim();
+            lastTarget = "guide";
+            continue;
+          }
+
+          const optM = ln.match(optRe);
+          if (optM) {
+            hasAnyOption = true;
+            const leadingStar = optM[1] === "*";
+            const letter = optM[2].toUpperCase();
+            let optBody = optM[3].trim();
+            const oIdx = letterMap[letter];
+
+            let isMarkedCorrect = leadingStar;
+            if (/\*\s*$/.test(optBody)) {
+              isMarkedCorrect = true;
+              optBody = optBody.replace(/\*+\s*$/, "").trim();
+            }
+            if (/\((?:correct|answer)\)\s*$/i.test(optBody)) {
+              isMarkedCorrect = true;
+              optBody = optBody.replace(/\((?:correct|answer)\)\s*$/i, "").trim();
+            }
+
+            opts[oIdx] = optBody;
+            if (isMarkedCorrect) {
+              ans = oIdx;
+            }
+            lastTarget = `opt${oIdx}`;
+            continue;
+          }
+
+          if (lastTarget === "q") {
+            qText += (qText ? " " : "") + ln;
+          } else if (lastTarget === "guide") {
+            modelAnswer += (modelAnswer ? " " : "") + ln;
+          } else if (lastTarget && lastTarget.startsWith("opt")) {
+            const idx = Number(lastTarget.replace("opt", ""));
+            opts[idx] += (opts[idx] ? " " : "") + ln;
+          }
+        }
+
+        if (!qText.trim()) {
+          errors.push(`Question #${qNum}: Missing question text.`);
+        } else if (!explicitTheory && !hasAnyOption) {
+          parsed.push({
+            type: "theory",
+            topic: TOPICS[3],
+            question: qText.trim(),
+            options: [],
+            answer: null,
+            modelAnswer: modelAnswer.trim() || "Instructor grading guide answer."
+          });
+        } else if (!explicitTheory && opts.some((o) => !o || !o.trim())) {
+          errors.push(`Question #${qNum} ("${qText.slice(0, 35)}..."): Missing one or more options (A–D) for objective item.`);
+        } else {
+          if (ans === null || ans < 0 || ans > 3) {
+            ans = 0;
+          }
+          parsed.push({
+            type: "objective",
+            topic: appState.course || "Assessment",
+            question: qText.trim(),
+            options: opts.map((o) => o.trim()),
+            answer: ans,
+            modelAnswer: ""
+          });
+        }
+      });
+
+      return { parsed, errors };
+    }
+
+    function showMassFeedback(isSuccess, htmlMsg) {
+      const box = $("mass-paste-feedback");
+      box.innerHTML = htmlMsg;
+      box.className = isSuccess
+        ? "text-xs rounded-lg p-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800"
+        : "text-xs rounded-lg p-2.5 bg-rose-50 border border-rose-200 text-rose-700";
+      box.classList.remove("hidden");
+    }
+
+    function handleMassImport(mode) {
+      const raw = $("mass-questions-textarea").value;
+      if (!raw.trim()) {
+        showMassFeedback(false, "Please paste your numbered questions and answers into the box first.");
+        return;
+      }
+
+      const { parsed, errors } = parseMassQuestions(raw);
+      if (parsed.length === 0) {
+        const detail = errors.length ? `<br>• ${errors.slice(0, 3).map(escapeHtml).join("<br>• ")}` : "";
+        showMassFeedback(false, `Could not detect valid questions. Make sure each question is numbered (1., 2., ...) with options A–D or written as a theory question.${detail}`);
+        return;
+      }
+
+      if (mode === "replace") {
+        appState.questions = ensureMinimumQuestions(parsed.map((item, idx) => ({
+          ...item,
+          id: idx + 1
+        })));
+      } else {
+        const startId = appState.questions.length;
+        parsed.forEach((item, idx) => {
+          appState.questions.push({
+            ...item,
+            id: startId + idx + 1
+          });
+        });
+        appState.questions = ensureMinimumQuestions(appState.questions);
+      }
+
+      saveAppState();
+      syncHeaderAndLabels();
+      $("qbank-count").textContent = appState.questions.length;
+      $("mass-questions-textarea").value = "";
+
+      const warnNote = errors.length
+        ? `<div class="mt-1 text-amber-800">Note: ${errors.length} block(s) skipped due to incomplete options.</div>`
+        : "";
+      const minNote = parsed.length < MIN_QUESTIONS_REQUIRED && mode === "replace"
+        ? `<div class="mt-1 text-teal-900">Minimum ${MIN_QUESTIONS_REQUIRED} questions enforced automatically.</div>`
+        : "";
+      const actionLabel = mode === "replace" ? "Replaced question bank with" : "Added";
+      showMassFeedback(true, `✓ ${actionLabel} <strong>${parsed.length}</strong> question(s). Total active questions: <strong>${appState.questions.length}</strong>.${minNote}${warnNote}`);
+    }
+
+    $("mass-replace-btn").addEventListener("click", () => handleMassImport("replace"));
+    $("mass-append-btn").addEventListener("click", () => handleMassImport("append"));
+
+    $("load-sample-biochem-btn").addEventListener("click", () => {
+      $("mass-questions-textarea").value = `1. Which of the following best describes an amino acid?\nA. A molecule containing only carbon and hydrogen\nB. An organic compound containing an amino group and a carboxyl group\nC. A simple sugar used for immediate energy\nD. A fatty acid chain attached to glycerol\nAnswer: B\n\n2. Theory: Explain how healthcare software improves patient record accuracy.\nGuide Answer: Standardizes data entry, reduces handwriting errors, and keeps histories accessible in one record.`;
+      showMassFeedback(true, "✓ Loaded sample Objective + Theory questions. Click <strong>Replace All Questions with Pasted</strong> or <strong>+ Append to Existing</strong>.");
+    });
+
+    $("copy-ai-prompt-btn").addEventListener("click", () => {
+      const promptTemplate = `Generate at least 50 questions (mix of objective A-D and theory) on [TOPIC]. Format EVERY question like this:\n\n1. Objective question text here?\nA. First option\nB. Second option\nC. Third option\nD. Fourth option\nAnswer: A\n\n2. Theory: Written theory question here?\nGuide Answer: Key points expected in the student answer.`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(promptTemplate).then(() => {
+          showMassFeedback(true, "✓ Copied AI format prompt! Paste it into your AI when generating questions.");
+        }).catch(() => {
+          showMassFeedback(true, "Format: Numbered question (1.), options A. B. C. D. + Answer: X, or Theory: ... + Guide Answer: ...");
+        });
+      } else {
+        showMassFeedback(true, "Format: Numbered question (1.), options A. B. C. D. + Answer: X, or Theory: ... + Guide Answer: ...");
+      }
+    });
+
+    $("reset-default-q-btn").addEventListener("click", () => {
+      if (!confirm("Reset question bank back to the default 50 questions (Objective + Theory)?")) return;
+      appState.questions = buildMinimum50Questions();
+      saveAppState();
+      syncHeaderAndLabels();
+      $("qbank-count").textContent = appState.questions.length;
+      alert("Reset to 50 default questions.");
+    });
+
+    // =========================================================================
+    // DOWNLOAD STANDALONE index.html FILE
+    // =========================================================================
+    $("download-standalone-html-btn").addEventListener("click", () => {
+      const bakedState = {
+        portalActive: appState.portalActive,
+        program: appState.program,
+        course: appState.course,
+        instructor: appState.instructor,
+        pin: appState.pin,
+        durationSeconds: appState.durationSeconds,
+        registerText: appState.registerText,
+        questions: ensureMinimumQuestions(appState.questions),
+        submissions: [],
+        livePortalUrl: getBasePortalUrl(),
+        emailjs: appState.emailjs
+      };
+      let sourceHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      sourceHtml = sourceHtml.replace(
+        /const defaultConfig = \{[\s\S]*?emailjs: \{[\s\S]*?\}\s*\};/,
+        () => "const defaultConfig = " + JSON.stringify(bakedState, null, 2) + ";"
+      );
+      const blob = new Blob([sourceHtml], { type: "text/html;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    if (!checkStudentResultImageParam()) {
+      refreshStudentFacingView();
+    }
+  </script>
+</body>
+</html>
